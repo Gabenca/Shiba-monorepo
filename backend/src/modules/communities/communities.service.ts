@@ -3,62 +3,42 @@ import {
   NotFoundException,
   ForbiddenException,
 } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { Community } from "./community.entity";
-import { CommunityMembership } from "./community-membership.entity";
-import { User } from "../users/user.entity";
-import { Siba } from "../sibas/siba.entity";
+import { PrismaService } from "../../common/prisma.service";
 import { CreateCommunityDto } from "./dto/create-community.dto";
 import { UpdateCommunityDto } from "./dto/update-community.dto";
 
 @Injectable()
 export class CommunitiesService {
-  constructor(
-    @InjectRepository(Community)
-    private readonly communitiesRepository: Repository<Community>,
-    @InjectRepository(CommunityMembership)
-    private readonly membershipRepository: Repository<CommunityMembership>,
-    @InjectRepository(User)
-    private readonly usersRepository: Repository<User>,
-    @InjectRepository(Siba)
-    private readonly sibasRepository: Repository<Siba>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async getAll(): Promise<Community[]> {
-    return this.communitiesRepository.find();
+  async getAll() {
+    return this.prisma.community.findMany();
   }
 
-  async getById(id: string): Promise<Community> {
-    const community = await this.communitiesRepository.findOne({
-      where: { id },
-    });
+  async getById(id: string) {
+    const community = await this.prisma.community.findUnique({ where: { id } });
     if (!community) throw new NotFoundException("Community not found");
     return community;
   }
 
-  async create(dto: CreateCommunityDto, userId: string): Promise<Community> {
-    const community = this.communitiesRepository.create({
-      id: uuidv4(),
-      ...dto,
-      created_by: userId,
-      member_count: 0,
+  async create(dto: CreateCommunityDto, userId: string) {
+    return this.prisma.community.create({
+      data: {
+        id: uuidv4(),
+        ...dto,
+        created_by: userId,
+        member_count: 0,
+      },
     });
-    return this.communitiesRepository.save(community);
   }
 
-  async update(
-    id: string,
-    dto: UpdateCommunityDto,
-    userId: string,
-  ): Promise<Community> {
+  async update(id: string, dto: UpdateCommunityDto, userId: string) {
     const community = await this.getById(id);
     if (community.created_by !== userId) {
       throw new ForbiddenException("Not the community creator");
     }
-    Object.assign(community, dto);
-    return this.communitiesRepository.save(community);
+    return this.prisma.community.update({ where: { id }, data: dto });
   }
 
   async delete(id: string, userId: string): Promise<void> {
@@ -66,58 +46,52 @@ export class CommunitiesService {
     if (community.created_by !== userId) {
       throw new ForbiddenException("Not the community creator");
     }
-    await this.membershipRepository.delete({ community_id: id });
-    await this.communitiesRepository.remove(community);
+    await this.prisma.communityMembership.deleteMany({ where: { community_id: id } });
+    await this.prisma.community.delete({ where: { id } });
   }
 
-  async assignUserToCommunity(
-    userId: string,
-    communityId: string,
-  ): Promise<CommunityMembership> {
-    const existing = await this.membershipRepository.findOne({
+  async assignUserToCommunity(userId: string, communityId: string) {
+    const existing = await this.prisma.communityMembership.findFirst({
       where: { user_id: userId },
     });
     if (existing) {
-      existing.community_id = communityId;
-      return this.membershipRepository.save(existing);
+      return this.prisma.communityMembership.update({
+        where: { id: existing.id },
+        data: { community_id: communityId },
+      });
     }
-    const membership = this.membershipRepository.create({
-      user_id: userId,
-      community_id: communityId,
+    return this.prisma.communityMembership.create({
+      data: { user_id: userId, community_id: communityId },
     });
-    return this.membershipRepository.save(membership);
   }
 
   async clearUserCommunity(userId: string): Promise<void> {
-    await this.membershipRepository.delete({ user_id: userId });
+    await this.prisma.communityMembership.deleteMany({ where: { user_id: userId } });
   }
 
-  async getMembers(communityId: string): Promise<CommunityMembership[]> {
-    return this.membershipRepository.find({
+  async getMembers(communityId: string) {
+    return this.prisma.communityMembership.findMany({
       where: { community_id: communityId },
-      relations: ["user"],
+      include: { user: true },
     });
   }
 
-  async getUserCommunity(
-    userId: string,
-  ): Promise<CommunityMembership | null> {
-    return this.membershipRepository.findOne({
+  async getUserCommunity(userId: string) {
+    return this.prisma.communityMembership.findFirst({
       where: { user_id: userId },
-      relations: ["community"],
+      include: { community: true },
     });
   }
 
-  async getCommunitySibas(communityId: string): Promise<Siba[]> {
-    const memberships = await this.membershipRepository.find({
+  async getCommunitySibas(communityId: string) {
+    const memberships = await this.prisma.communityMembership.findMany({
       where: { community_id: communityId },
-      select: ["user_id"],
+      select: { user_id: true },
     });
     const userIds = memberships.map((m) => m.user_id);
     if (userIds.length === 0) return [];
-    return this.sibasRepository
-      .createQueryBuilder("siba")
-      .where("siba.siba_user_id IN (:...userIds)", { userIds })
-      .getMany();
+    return this.prisma.siba.findMany({
+      where: { siba_user_id: { in: userIds } },
+    });
   }
 }

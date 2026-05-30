@@ -1,11 +1,10 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { TypeOrmModule } from "@nestjs/typeorm";
 import { ServeStaticModule } from "@nestjs/serve-static";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
 import { join } from "path";
-import { databaseConfig } from "./config/database.config";
+import { PrismaModule } from "./common/prisma.module";
 import { JwtAuthGuard } from "./modules/auth/jwt-auth.guard";
 import { ThrottlerBehindProxyGuard } from "./common/guards/throttler-behind-proxy.guard";
 import { AuthModule } from "./modules/auth/auth.module";
@@ -32,7 +31,7 @@ import { UploadModule } from "./modules/upload/upload.module";
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
-    TypeOrmModule.forRoot(databaseConfig),
+    PrismaModule,
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, "..", "uploads"),
       serveRoot: "/uploads",

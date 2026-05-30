@@ -1,82 +1,76 @@
 import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, Like, In } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { Kennel } from "./kennel.entity";
-import { SibaKennel } from "./siba-kennel.entity";
-import { Siba } from "../sibas/siba.entity";
+import { PrismaService } from "../../common/prisma.service";
+import { CreateKennelDto } from "./dto/create-kennel.dto";
+import { UpdateKennelDto } from "./dto/update-kennel.dto";
 
 @Injectable()
 export class KennelsService {
-  constructor(
-    @InjectRepository(Kennel)
-    private readonly kennelRepository: Repository<Kennel>,
-    @InjectRepository(SibaKennel)
-    private readonly sibaKennelRepository: Repository<SibaKennel>,
-    @InjectRepository(Siba)
-    private readonly sibaRepository: Repository<Siba>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async getByCreator(userId: string): Promise<Kennel[]> {
-    return this.kennelRepository.find({
+  async getByCreator(userId: string) {
+    return this.prisma.kennel.findMany({
       where: { created_by: userId },
-      order: { created_at: "DESC" },
+      orderBy: { created_at: "desc" },
     });
   }
 
-  async create(dto: Partial<Kennel>, userId: string): Promise<Kennel> {
-    const kennel = this.kennelRepository.create({
-      id: uuidv4(),
-      ...dto,
-      created_by: userId,
+  async create(dto: CreateKennelDto, userId: string) {
+    return this.prisma.kennel.create({
+      data: {
+        id: uuidv4(),
+        ...dto,
+        created_by: userId,
+      },
     });
-    return this.kennelRepository.save(kennel);
   }
 
-  async update(id: string, dto: Partial<Kennel>, userId: string): Promise<Kennel> {
-    const kennel = await this.kennelRepository.findOne({ where: { id } });
+  async update(id: string, dto: UpdateKennelDto, userId: string) {
+    const kennel = await this.prisma.kennel.findUnique({ where: { id } });
     if (!kennel) throw new NotFoundException("Kennel not found");
     if (kennel.created_by !== userId) throw new ForbiddenException("Not your kennel");
-    Object.assign(kennel, dto);
-    return this.kennelRepository.save(kennel);
+    return this.prisma.kennel.update({ where: { id }, data: dto });
   }
 
   async delete(id: string, userId: string): Promise<void> {
-    const kennel = await this.kennelRepository.findOne({ where: { id } });
+    const kennel = await this.prisma.kennel.findUnique({ where: { id } });
     if (!kennel) throw new NotFoundException("Kennel not found");
     if (kennel.created_by !== userId) throw new ForbiddenException("Not your kennel");
-    await this.kennelRepository.remove(kennel);
+    await this.prisma.kennel.delete({ where: { id } });
   }
 
-  async search(query: string, limit = 20): Promise<Kennel[]> {
-    return this.kennelRepository.find({
-      where: [
-        { name: Like(`%${query}%`), is_verified: true },
-        { prefix: Like(`%${query}%`), is_verified: true },
-      ],
+  async search(query: string, limit = 20) {
+    return this.prisma.kennel.findMany({
+      where: {
+        is_verified: true,
+        OR: [
+          { name: { contains: query } },
+          { prefix: { contains: query } },
+        ],
+      },
       take: limit,
     });
   }
 
-  async getSibasByKennel(kennelId: string): Promise<SibaKennel[]> {
-    return this.sibaKennelRepository.find({
+  async getSibasByKennel(kennelId: string) {
+    return this.prisma.sibaKennel.findMany({
       where: { kennel_id: kennelId },
-      relations: ["siba"],
+      include: { siba: true },
     });
   }
 
-  async getKennelForSiba(sibaId: string): Promise<Kennel | null> {
-    const link = await this.sibaKennelRepository.findOne({
+  async getKennelForSiba(sibaId: string) {
+    const link = await this.prisma.sibaKennel.findFirst({
       where: { siba_id: sibaId },
-      relations: ["kennel"],
+      include: { kennel: true },
     });
     return link?.kennel ?? null;
   }
 
   async getKennelTitlesBySibaIds(sibaIds: string[]): Promise<Map<string, string>> {
-    const links = await this.sibaKennelRepository.find({
-      where: { siba_id: In(sibaIds) },
-      relations: ["kennel"],
+    const links = await this.prisma.sibaKennel.findMany({
+      where: { siba_id: { in: sibaIds } },
+      include: { kennel: true },
     });
     const map = new Map<string, string>();
     for (const link of links) {
@@ -86,8 +80,8 @@ export class KennelsService {
   }
 
   async getRepAvatarMap(kennelIds: string[]): Promise<Map<string, string | null>> {
-    const kennels = await this.kennelRepository.find({
-      where: { id: In(kennelIds) },
+    const kennels = await this.prisma.kennel.findMany({
+      where: { id: { in: kennelIds } },
     });
     const map = new Map<string, string | null>();
     for (const kennel of kennels) {
@@ -96,18 +90,19 @@ export class KennelsService {
     return map;
   }
 
-  async linkSibaToKennel(sibaId: string, kennelId: string): Promise<SibaKennel> {
-    const link = this.sibaKennelRepository.create({
-      id: uuidv4(),
-      siba_id: sibaId,
-      kennel_id: kennelId,
+  async linkSibaToKennel(sibaId: string, kennelId: string) {
+    return this.prisma.sibaKennel.create({
+      data: {
+        id: uuidv4(),
+        siba_id: sibaId,
+        kennel_id: kennelId,
+      },
     });
-    return this.sibaKennelRepository.save(link);
   }
 
   async unlinkSiba(sibaId: string): Promise<void> {
-    const link = await this.sibaKennelRepository.findOne({ where: { siba_id: sibaId } });
+    const link = await this.prisma.sibaKennel.findFirst({ where: { siba_id: sibaId } });
     if (!link) throw new NotFoundException("Link not found");
-    await this.sibaKennelRepository.remove(link);
+    await this.prisma.sibaKennel.delete({ where: { id: link.id } });
   }
 }

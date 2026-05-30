@@ -1,136 +1,107 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { HealthWeight } from "./health-weight.entity";
-import { HealthVaccination } from "./health-vaccination.entity";
-import { HealthTreatment } from "./health-treatment.entity";
-import { HealthParasite } from "./health-parasite.entity";
-import { HealthFirstAid } from "./health-first-aid.entity";
-import { HealthMedicalId } from "./health-medical-id.entity";
+import { PrismaService } from "../../common/prisma.service";
 
 @Injectable()
 export class HealthService {
-  constructor(
-    @InjectRepository(HealthWeight)
-    private readonly weightRepository: Repository<HealthWeight>,
-    @InjectRepository(HealthVaccination)
-    private readonly vaccinationRepository: Repository<HealthVaccination>,
-    @InjectRepository(HealthTreatment)
-    private readonly treatmentRepository: Repository<HealthTreatment>,
-    @InjectRepository(HealthParasite)
-    private readonly parasiteRepository: Repository<HealthParasite>,
-    @InjectRepository(HealthFirstAid)
-    private readonly firstAidRepository: Repository<HealthFirstAid>,
-    @InjectRepository(HealthMedicalId)
-    private readonly medicalIdRepository: Repository<HealthMedicalId>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async getAll(sibaId: string) {
     const [weight, vaccination, treatment, parasite, firstAid, medicalId] =
       await Promise.all([
-        this.weightRepository.find({ where: { siba_id: sibaId }, order: { measured_at: "DESC" } }),
-        this.vaccinationRepository.findOne({ where: { siba_id: sibaId } }),
-        this.treatmentRepository.findOne({ where: { siba_id: sibaId } }),
-        this.parasiteRepository.findOne({ where: { siba_id: sibaId } }),
-        this.firstAidRepository.findOne({ where: { siba_id: sibaId } }),
-        this.medicalIdRepository.findOne({ where: { siba_id: sibaId } }),
+        this.prisma.healthWeight.findMany({ where: { siba_id: sibaId }, orderBy: { measured_at: "desc" } }),
+        this.prisma.healthVaccination.findUnique({ where: { siba_id: sibaId } }),
+        this.prisma.healthTreatment.findUnique({ where: { siba_id: sibaId } }),
+        this.prisma.healthParasite.findUnique({ where: { siba_id: sibaId } }),
+        this.prisma.healthFirstAid.findUnique({ where: { siba_id: sibaId } }),
+        this.prisma.healthMedicalId.findUnique({ where: { siba_id: sibaId } }),
       ]);
     return { weight, vaccination, treatment, parasite, firstAid, medicalId };
   }
 
-  async getWeight(sibaId: string): Promise<HealthWeight | null> {
-    const weights = await this.weightRepository.find({
+  async getWeight(sibaId: string) {
+    const weights = await this.prisma.healthWeight.findMany({
       where: { siba_id: sibaId },
-      order: { measured_at: "DESC" },
+      orderBy: { measured_at: "desc" },
       take: 1,
     });
     return weights[0] ?? null;
   }
 
-  async addWeight(sibaId: string, weightKg: number): Promise<HealthWeight> {
-    const entry = this.weightRepository.create({
-      id: uuidv4(),
-      siba_id: sibaId,
-      weight_kg: weightKg,
+  async addWeight(sibaId: string, weightKg: number) {
+    return this.prisma.healthWeight.create({
+      data: {
+        id: uuidv4(),
+        siba_id: sibaId,
+        weight_kg: weightKg,
+      },
     });
-    return this.weightRepository.save(entry);
   }
 
-  async getWeights(sibaId: string): Promise<HealthWeight[]> {
-    return this.weightRepository.find({
+  async getWeights(sibaId: string) {
+    return this.prisma.healthWeight.findMany({
       where: { siba_id: sibaId },
-      order: { measured_at: "DESC" },
+      orderBy: { measured_at: "desc" },
     });
   }
 
-  async getVaccination(sibaId: string): Promise<HealthVaccination | null> {
-    return this.vaccinationRepository.findOne({ where: { siba_id: sibaId } });
+  async getVaccination(sibaId: string) {
+    return this.prisma.healthVaccination.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertVaccination(sibaId: string, dto: Record<string, string | undefined>): Promise<HealthVaccination> {
-    let entity = await this.vaccinationRepository.findOne({ where: { siba_id: sibaId } });
-    if (!entity) {
-      entity = this.vaccinationRepository.create({ siba_id: sibaId, ...dto });
-    } else {
-      Object.assign(entity, dto);
-    }
-    return this.vaccinationRepository.save(entity);
+  async upsertVaccination(sibaId: string, dto: Record<string, string | undefined>) {
+    return this.prisma.healthVaccination.upsert({
+      where: { siba_id: sibaId },
+      create: { siba_id: sibaId, ...dto },
+      update: dto,
+    });
   }
 
-  async getTreatments(sibaId: string): Promise<HealthTreatment | null> {
-    return this.treatmentRepository.findOne({ where: { siba_id: sibaId } });
+  async getTreatments(sibaId: string) {
+    return this.prisma.healthTreatment.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertTreatments(sibaId: string, dto: Record<string, string | undefined>): Promise<HealthTreatment> {
-    let entity = await this.treatmentRepository.findOne({ where: { siba_id: sibaId } });
-    if (!entity) {
-      entity = this.treatmentRepository.create({ siba_id: sibaId, ...dto });
-    } else {
-      Object.assign(entity, dto);
-    }
-    return this.treatmentRepository.save(entity);
+  async upsertTreatments(sibaId: string, dto: Record<string, string | undefined>) {
+    return this.prisma.healthTreatment.upsert({
+      where: { siba_id: sibaId },
+      create: { siba_id: sibaId, ...dto },
+      update: dto,
+    });
   }
 
-  async getParasites(sibaId: string): Promise<HealthParasite | null> {
-    return this.parasiteRepository.findOne({ where: { siba_id: sibaId } });
+  async getParasites(sibaId: string) {
+    return this.prisma.healthParasite.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertParasites(sibaId: string, dto: Record<string, string | number | undefined>): Promise<HealthParasite> {
-    let entity = await this.parasiteRepository.findOne({ where: { siba_id: sibaId } });
-    if (!entity) {
-      entity = this.parasiteRepository.create({ siba_id: sibaId, ...dto });
-    } else {
-      Object.assign(entity, dto);
-    }
-    return this.parasiteRepository.save(entity);
+  async upsertParasites(sibaId: string, dto: Record<string, string | number | undefined>) {
+    return this.prisma.healthParasite.upsert({
+      where: { siba_id: sibaId },
+      create: { siba_id: sibaId, ...dto },
+      update: dto,
+    });
   }
 
-  async getFirstAid(sibaId: string): Promise<HealthFirstAid | null> {
-    return this.firstAidRepository.findOne({ where: { siba_id: sibaId } });
+  async getFirstAid(sibaId: string) {
+    return this.prisma.healthFirstAid.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertFirstAid(sibaId: string, dto: Record<string, boolean | undefined>): Promise<HealthFirstAid> {
-    let entity = await this.firstAidRepository.findOne({ where: { siba_id: sibaId } });
-    if (!entity) {
-      entity = this.firstAidRepository.create({ siba_id: sibaId, ...dto });
-    } else {
-      Object.assign(entity, dto);
-    }
-    return this.firstAidRepository.save(entity);
+  async upsertFirstAid(sibaId: string, dto: Record<string, boolean | undefined>) {
+    return this.prisma.healthFirstAid.upsert({
+      where: { siba_id: sibaId },
+      create: { siba_id: sibaId, ...dto },
+      update: dto,
+    });
   }
 
-  async getMedicalId(sibaId: string): Promise<HealthMedicalId | null> {
-    return this.medicalIdRepository.findOne({ where: { siba_id: sibaId } });
+  async getMedicalId(sibaId: string) {
+    return this.prisma.healthMedicalId.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertMedicalId(sibaId: string, dto: Record<string, string | string[] | undefined>): Promise<HealthMedicalId> {
-    let entity = await this.medicalIdRepository.findOne({ where: { siba_id: sibaId } });
-    if (!entity) {
-      entity = this.medicalIdRepository.create({ siba_id: sibaId, ...dto });
-    } else {
-      Object.assign(entity, dto);
-    }
-    return this.medicalIdRepository.save(entity);
+  async upsertMedicalId(sibaId: string, dto: Record<string, string | string[] | undefined>) {
+    return this.prisma.healthMedicalId.upsert({
+      where: { siba_id: sibaId },
+      create: { siba_id: sibaId, ...dto },
+      update: dto,
+    });
   }
 }

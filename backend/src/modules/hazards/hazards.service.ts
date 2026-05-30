@@ -1,31 +1,27 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, MoreThan } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { Hazard } from "./hazard.entity";
+import { PrismaService } from "../../common/prisma.service";
 
 @Injectable()
 export class HazardsService {
-  constructor(
-    @InjectRepository(Hazard)
-    private readonly hazardRepository: Repository<Hazard>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async getActive(): Promise<Hazard[]> {
-    return this.hazardRepository.find({
-      where: { expires_at: MoreThan(new Date()) },
+  async getActive() {
+    return this.prisma.hazard.findMany({
+      where: { expires_at: { gt: new Date() } },
     });
   }
 
-  async create(kind: string, lat: number, lon: number, expiresAt?: string): Promise<Hazard> {
+  async create(kind: string, lat: number, lon: number, expiresAt?: string) {
     const expiresAtDate = expiresAt ? new Date(expiresAt) : new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const hazard = this.hazardRepository.create({
-      id: uuidv4(),
-      kind,
-      lat,
-      lon,
-      expires_at: expiresAtDate,
+    return this.prisma.hazard.create({
+      data: {
+        id: uuidv4(),
+        kind,
+        lat,
+        lon,
+        expires_at: expiresAtDate,
+      },
     });
-    return this.hazardRepository.save(hazard);
   }
 }

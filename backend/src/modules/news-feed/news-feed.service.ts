@@ -1,17 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, In, MoreThan } from "typeorm";
-import { Friend } from "../friends/friend.entity";
-import { ExpertPost } from "../expert-posts/expert-post.entity";
-import { CafeVisit } from "../visits/cafe-visit.entity";
-import { ParkVisit } from "../visits/park-visit.entity";
-import { GroomerVisit } from "../visits/groomer-visit.entity";
-import { Cafe } from "../places/cafe.entity";
-import { Park } from "../places/park.entity";
-import { Groomer } from "../places/groomer.entity";
-import { AcademyProgress } from "../academy/academy-progress.entity";
-import { SibaPublication } from "../publications/siba-publication.entity";
-import { Siba } from "../sibas/siba.entity";
+import { PrismaService } from "../../common/prisma.service";
 
 export interface FeedItem {
   id: string;
@@ -22,50 +10,18 @@ export interface FeedItem {
   target?: Record<string, unknown>;
 }
 
-interface VisitWithPlaceId {
-  id: string;
-  siba_id: string;
-  visited_at: Date;
-  cafe_id?: string;
-  park_id?: string;
-  groomer_id?: string;
-}
-
 @Injectable()
 export class NewsFeedService {
-  constructor(
-    @InjectRepository(Friend)
-    private readonly friendsRepository: Repository<Friend>,
-    @InjectRepository(ExpertPost)
-    private readonly expertPostsRepository: Repository<ExpertPost>,
-    @InjectRepository(CafeVisit)
-    private readonly cafeVisitRepo: Repository<CafeVisit>,
-    @InjectRepository(ParkVisit)
-    private readonly parkVisitRepo: Repository<ParkVisit>,
-    @InjectRepository(GroomerVisit)
-    private readonly groomerVisitRepo: Repository<GroomerVisit>,
-    @InjectRepository(Cafe)
-    private readonly cafeRepo: Repository<Cafe>,
-    @InjectRepository(Park)
-    private readonly parkRepo: Repository<Park>,
-    @InjectRepository(Groomer)
-    private readonly groomerRepo: Repository<Groomer>,
-    @InjectRepository(AcademyProgress)
-    private readonly academyRepo: Repository<AcademyProgress>,
-    @InjectRepository(SibaPublication)
-    private readonly publicationRepo: Repository<SibaPublication>,
-    @InjectRepository(Siba)
-    private readonly sibasRepository: Repository<Siba>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async getFeed(
     userId: string,
     limit: number = 20,
     offset: number = 0,
   ): Promise<{ items: FeedItem[]; total: number }> {
-    const followings = await this.friendsRepository.find({
+    const followings = await this.prisma.friend.findMany({
       where: { user_id: userId },
-      select: ["friend_user_id"],
+      select: { friend_user_id: true, created_at: true },
     });
     const followingIds = followings.map((f) => f.friend_user_id);
     if (followingIds.length === 0) return { items: [], total: 0 };
@@ -81,7 +37,14 @@ export class NewsFeedService {
     const newPlaces = await this.getNewPlaces(followingIds);
     allItems.push(...newPlaces);
 
-    const subscriptions = this.getSubscriptionEvents(followings);
+    const subscriptions = followings.map((f) => ({
+      id: f.friend_user_id,
+      date: f.created_at.toISOString(),
+      type: "subscription",
+      actor: null,
+      verb: "вы подписались",
+      target: { friendUserId: f.friend_user_id },
+    }));
     allItems.push(...subscriptions);
 
     const academy = await this.getAcademyProgress(followingIds);
@@ -103,10 +66,10 @@ export class NewsFeedService {
   private async getBreederExpertPosts(
     followingIds: string[],
   ): Promise<FeedItem[]> {
-    const posts = await this.expertPostsRepository.find({
-      where: { author_user_id: In(followingIds) },
-      order: { created_at: "DESC" },
-      relations: ["author"],
+    const posts = await this.prisma.expertPost.findMany({
+      where: { author_user_id: { in: followingIds } },
+      orderBy: { created_at: "desc" },
+      include: { author: true },
     });
     return posts.map((p) => ({
       id: p.id,
@@ -125,41 +88,75 @@ export class NewsFeedService {
   private async getPlaceVisits(
     followingIds: string[],
   ): Promise<FeedItem[]> {
-    const sibas = await this.sibasRepository.find({
-      where: { siba_user_id: In(followingIds) },
+    const sibas = await this.prisma.siba.findMany({
+      where: { siba_user_id: { in: followingIds } },
     });
     const sibaIds = sibas.map((s) => s.id);
     if (sibaIds.length === 0) return [];
 
     const items: FeedItem[] = [];
 
-    for (const [kind, repo] of Object.entries({
-      cafe: this.cafeVisitRepo,
-      park: this.parkVisitRepo,
-      groomer: this.groomerVisitRepo,
-    })) {
-      const visits = await repo.find({
-        where: { siba_id: In(sibaIds) },
-        order: { visited_at: "DESC" },
-        take: 50,
+    const cafeVisits = await this.prisma.cafeVisit.findMany({
+      where: { siba_id: { in: sibaIds } },
+      orderBy: { visited_at: "desc" },
+      take: 50,
+    });
+    for (const v of cafeVisits) {
+      const siba = sibas.find((s) => s.id === v.siba_id);
+      items.push({
+        id: v.id,
+        date: v.visited_at.toISOString(),
+        type: "place_visit",
+        actor: {
+          sibaId: siba?.id ?? null,
+          name: siba?.siba_name ?? "Unknown",
+          avatar: siba?.siba_icon ?? "default",
+        },
+        verb: "посетил(а) кафе",
+        target: { placeId: v.cafe_id },
       });
-      for (const v of visits) {
-        const visit = v as unknown as VisitWithPlaceId;
-        const siba = sibas.find((s) => s.id === visit.siba_id);
-        const placeId = visit.cafe_id ?? visit.park_id ?? visit.groomer_id ?? "";
-        items.push({
-          id: visit.id,
-          date: visit.visited_at.toISOString(),
-          type: "place_visit",
-          actor: {
-            sibaId: siba?.id ?? null,
-            name: siba?.siba_name ?? "Unknown",
-            avatar: siba?.siba_icon ?? "default",
-          },
-          verb: `посетил(а) ${kind === "cafe" ? "кафе" : kind === "park" ? "парк" : "груминг"}`,
-          target: { placeId },
-        });
-      }
+    }
+
+    const parkVisits = await this.prisma.parkVisit.findMany({
+      where: { siba_id: { in: sibaIds } },
+      orderBy: { visited_at: "desc" },
+      take: 50,
+    });
+    for (const v of parkVisits) {
+      const siba = sibas.find((s) => s.id === v.siba_id);
+      items.push({
+        id: v.id,
+        date: v.visited_at.toISOString(),
+        type: "place_visit",
+        actor: {
+          sibaId: siba?.id ?? null,
+          name: siba?.siba_name ?? "Unknown",
+          avatar: siba?.siba_icon ?? "default",
+        },
+        verb: "посетил(а) парк",
+        target: { placeId: v.park_id },
+      });
+    }
+
+    const groomerVisits = await this.prisma.groomerVisit.findMany({
+      where: { siba_id: { in: sibaIds } },
+      orderBy: { visited_at: "desc" },
+      take: 50,
+    });
+    for (const v of groomerVisits) {
+      const siba = sibas.find((s) => s.id === v.siba_id);
+      items.push({
+        id: v.id,
+        date: v.visited_at.toISOString(),
+        type: "place_visit",
+        actor: {
+          sibaId: siba?.id ?? null,
+          name: siba?.siba_name ?? "Unknown",
+          avatar: siba?.siba_icon ?? "default",
+        },
+        verb: "посетил(а) груминг",
+        target: { placeId: v.groomer_id },
+      });
     }
 
     return items;
@@ -170,56 +167,69 @@ export class NewsFeedService {
   ): Promise<FeedItem[]> {
     const items: FeedItem[] = [];
 
-    for (const [kind, repo] of Object.entries({
-      cafe: this.cafeRepo,
-      park: this.parkRepo,
-      groomer: this.groomerRepo,
-    })) {
-      const places = await repo.find({
-        where: { created_by: In(followingIds) },
-        order: { created_at: "DESC" },
-        take: 50,
+    const cafes = await this.prisma.cafe.findMany({
+      where: { created_by: { in: followingIds } },
+      orderBy: { created_at: "desc" },
+      take: 50,
+    });
+    for (const p of cafes) {
+      items.push({
+        id: p.id,
+        date: p.created_at.toISOString(),
+        type: "new_place",
+        actor: null,
+        verb: `добавлено новое место: ${p.name}`,
+        target: { kind: "cafe", placeId: p.id, name: p.name },
       });
-      for (const p of places) {
-        items.push({
-          id: p.id,
-          date: p.created_at.toISOString(),
-          type: "new_place",
-          actor: null,
-          verb: `добавлено новое место: ${p.name}`,
-          target: { kind, placeId: p.id, name: p.name },
-        });
-      }
+    }
+
+    const parks = await this.prisma.park.findMany({
+      where: { created_by: { in: followingIds } },
+      orderBy: { created_at: "desc" },
+      take: 50,
+    });
+    for (const p of parks) {
+      items.push({
+        id: p.id,
+        date: p.created_at.toISOString(),
+        type: "new_place",
+        actor: null,
+        verb: `добавлено новое место: ${p.name}`,
+        target: { kind: "park", placeId: p.id, name: p.name },
+      });
+    }
+
+    const groomers = await this.prisma.groomer.findMany({
+      where: { created_by: { in: followingIds } },
+      orderBy: { created_at: "desc" },
+      take: 50,
+    });
+    for (const p of groomers) {
+      items.push({
+        id: p.id,
+        date: p.created_at.toISOString(),
+        type: "new_place",
+        actor: null,
+        verb: `добавлено новое место: ${p.name}`,
+        target: { kind: "groomer", placeId: p.id, name: p.name },
+      });
     }
 
     return items;
   }
 
-  private getSubscriptionEvents(
-    followings: Friend[],
-  ): FeedItem[] {
-    return followings.map((f) => ({
-      id: f.id,
-      date: f.created_at.toISOString(),
-      type: "subscription",
-      actor: null,
-      verb: "вы подписались",
-      target: { friendUserId: f.friend_user_id },
-    }));
-  }
-
   private async getAcademyProgress(
     followingIds: string[],
   ): Promise<FeedItem[]> {
-    const sibas = await this.sibasRepository.find({
-      where: { siba_user_id: In(followingIds) },
+    const sibas = await this.prisma.siba.findMany({
+      where: { siba_user_id: { in: followingIds } },
     });
     const sibaIds = sibas.map((s) => s.id);
     if (sibaIds.length === 0) return [];
 
-    const progresses = await this.academyRepo.find({
-      where: { siba_id: In(sibaIds) },
-      order: { updated_at: "DESC" },
+    const progresses = await this.prisma.academyProgress.findMany({
+      where: { siba_id: { in: sibaIds } },
+      orderBy: { updated_at: "desc" },
     });
     return progresses.map((a) => {
       const siba = sibas.find((s) => s.id === a.siba_id);
@@ -241,16 +251,16 @@ export class NewsFeedService {
   private async getPublications24h(
     followingIds: string[],
   ): Promise<FeedItem[]> {
-    const sibas = await this.sibasRepository.find({
-      where: { siba_user_id: In(followingIds) },
+    const sibas = await this.prisma.siba.findMany({
+      where: { siba_user_id: { in: followingIds } },
     });
     const sibaIds = sibas.map((s) => s.id);
     if (sibaIds.length === 0) return [];
 
     const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const pubs = await this.publicationRepo.find({
-      where: { siba_id: In(sibaIds), created_at: MoreThan(since24h) },
-      order: { created_at: "DESC" },
+    const pubs = await this.prisma.sibaPublication.findMany({
+      where: { siba_id: { in: sibaIds }, created_at: { gt: since24h } },
+      orderBy: { created_at: "desc" },
     });
     return pubs.map((p) => {
       const siba = sibas.find((s) => s.id === p.siba_id);

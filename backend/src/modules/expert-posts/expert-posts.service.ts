@@ -1,37 +1,33 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { ExpertPost } from "./expert-post.entity";
+import { PrismaService } from "../../common/prisma.service";
 
 @Injectable()
 export class ExpertPostsService {
-  constructor(
-    @InjectRepository(ExpertPost)
-    private readonly postsRepository: Repository<ExpertPost>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async create(authorUserId: string, body: string): Promise<ExpertPost> {
-    const post = this.postsRepository.create({
-      id: uuidv4(),
-      author_user_id: authorUserId,
-      body,
+  async create(authorUserId: string, body: string) {
+    return this.prisma.expertPost.create({
+      data: {
+        id: uuidv4(),
+        author_user_id: authorUserId,
+        body,
+      },
     });
-    return this.postsRepository.save(post);
   }
 
-  async getAll(limit = 20, offset = 0): Promise<ExpertPost[]> {
-    return this.postsRepository.find({
-      order: { created_at: "DESC" },
+  async getAll(limit = 20, offset = 0) {
+    return this.prisma.expertPost.findMany({
+      orderBy: { created_at: "desc" },
       take: limit,
       skip: offset,
     });
   }
 
-  async getByAuthor(userId: string): Promise<ExpertPost[]> {
-    return this.postsRepository.find({
+  async getByAuthor(userId: string) {
+    return this.prisma.expertPost.findMany({
       where: { author_user_id: userId },
-      order: { created_at: "DESC" },
+      orderBy: { created_at: "desc" },
     });
   }
 }

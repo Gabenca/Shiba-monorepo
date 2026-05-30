@@ -1,10 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, FindOptionsWhere } from "typeorm";
 import { v4 as uuidv4 } from "uuid";
-import { Cafe } from "./cafe.entity";
-import { Park } from "./park.entity";
-import { Groomer } from "./groomer.entity";
+import { PrismaService } from "../../common/prisma.service";
 import { CreatePlaceDto } from "./dto/create-place.dto";
 import { UpdatePlaceDto } from "./dto/update-place.dto";
 
@@ -12,62 +8,51 @@ export type PlaceKind = "cafe" | "park" | "groomer";
 
 @Injectable()
 export class PlacesService {
-  private readonly kindMap: Record<
-    PlaceKind,
-    { repo: Repository<Cafe | Park | Groomer> }
-  >;
+  constructor(private readonly prisma: PrismaService) {}
 
-  constructor(
-    @InjectRepository(Cafe)
-    private readonly cafeRepository: Repository<Cafe>,
-    @InjectRepository(Park)
-    private readonly parkRepository: Repository<Park>,
-    @InjectRepository(Groomer)
-    private readonly groomerRepository: Repository<Groomer>,
-  ) {
-    this.kindMap = {
-      cafe: { repo: this.cafeRepository as unknown as Repository<Cafe | Park | Groomer> },
-      park: { repo: this.parkRepository as unknown as Repository<Cafe | Park | Groomer> },
-      groomer: { repo: this.groomerRepository as unknown as Repository<Cafe | Park | Groomer> },
-    };
+  async getAll(kind: PlaceKind) {
+    switch (kind) {
+      case "cafe": return this.prisma.cafe.findMany();
+      case "park": return this.prisma.park.findMany();
+      case "groomer": return this.prisma.groomer.findMany();
+    }
   }
 
-  private getRepo(kind: PlaceKind): Repository<Cafe | Park | Groomer> {
-    const entry = this.kindMap[kind];
-    if (!entry) throw new BadRequestException(`Invalid place kind: ${kind}`);
-    return entry.repo;
+  async getById(kind: PlaceKind, id: string) {
+    switch (kind) {
+      case "cafe": {
+        const entity = await this.prisma.cafe.findUnique({ where: { id } });
+        if (!entity) throw new NotFoundException(`${kind} not found`);
+        return entity;
+      }
+      case "park": {
+        const entity = await this.prisma.park.findUnique({ where: { id } });
+        if (!entity) throw new NotFoundException(`${kind} not found`);
+        return entity;
+      }
+      case "groomer": {
+        const entity = await this.prisma.groomer.findUnique({ where: { id } });
+        if (!entity) throw new NotFoundException(`${kind} not found`);
+        return entity;
+      }
+    }
   }
 
-  async getAll(kind: PlaceKind): Promise<(Cafe | Park | Groomer)[]> {
-    return this.getRepo(kind).find();
+  async create(kind: PlaceKind, dto: CreatePlaceDto, userId: string) {
+    const data = { id: uuidv4(), ...dto, created_by: userId };
+    switch (kind) {
+      case "cafe": return this.prisma.cafe.create({ data });
+      case "park": return this.prisma.park.create({ data });
+      case "groomer": return this.prisma.groomer.create({ data });
+    }
   }
 
-  async getById(kind: PlaceKind, id: string): Promise<Cafe | Park | Groomer> {
-    const entity = await this.getRepo(kind).findOne({ where: { id } as FindOptionsWhere<Cafe | Park | Groomer> });
-    if (!entity) throw new NotFoundException(`${kind} not found`);
-    return entity;
-  }
-
-  async create(
-    kind: PlaceKind,
-    dto: CreatePlaceDto,
-    userId: string,
-  ): Promise<Cafe | Park | Groomer> {
-    const entity = this.getRepo(kind).create({
-      id: uuidv4(),
-      ...dto,
-      created_by: userId,
-    } as Partial<Cafe | Park | Groomer>);
-    return this.getRepo(kind).save(entity as (Cafe | Park | Groomer));
-  }
-
-  async update(
-    kind: PlaceKind,
-    id: string,
-    dto: UpdatePlaceDto,
-  ): Promise<Cafe | Park | Groomer> {
-    const entity = await this.getById(kind, id);
-    Object.assign(entity, dto);
-    return this.getRepo(kind).save(entity);
+  async update(kind: PlaceKind, id: string, dto: UpdatePlaceDto) {
+    await this.getById(kind, id);
+    switch (kind) {
+      case "cafe": return this.prisma.cafe.update({ where: { id }, data: dto });
+      case "park": return this.prisma.park.update({ where: { id }, data: dto });
+      case "groomer": return this.prisma.groomer.update({ where: { id }, data: dto });
+    }
   }
 }

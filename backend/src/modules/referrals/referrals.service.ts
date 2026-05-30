@@ -1,32 +1,28 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { Referral } from "./referral.entity";
+import { PrismaService } from "../../common/prisma.service";
 
 @Injectable()
 export class ReferralsService {
-  constructor(
-    @InjectRepository(Referral)
-    private readonly referralsRepository: Repository<Referral>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async create(referrerUserId: string, referredUserId: string): Promise<Referral> {
-    const referral = this.referralsRepository.create({
-      referrer_user_id: referrerUserId,
-      referred_user_id: referredUserId,
+  async create(referrerUserId: string, referredUserId: string) {
+    return this.prisma.referral.create({
+      data: {
+        referrer_user_id: referrerUserId,
+        referred_user_id: referredUserId,
+      },
     });
-    return this.referralsRepository.save(referral);
   }
 
-  async getByReferrer(userId: string): Promise<Referral[]> {
-    return this.referralsRepository.find({
+  async getByReferrer(userId: string) {
+    return this.prisma.referral.findMany({
       where: { referrer_user_id: userId },
-      order: { created_at: "DESC" },
+      orderBy: { created_at: "desc" },
     });
   }
 
   async getCount(userId: string): Promise<number> {
-    return this.referralsRepository.count({
+    return this.prisma.referral.count({
       where: { referrer_user_id: userId },
     });
   }
