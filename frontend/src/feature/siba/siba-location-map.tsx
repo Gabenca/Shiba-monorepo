@@ -1,4 +1,4 @@
-import { Map, Placemark, YMaps } from "@pbe/react-yandex-maps";
+import { Map, Placemark, YMaps } from "@mr-igorinni/react-yandex-maps-fork";
 import {
   getSibaMarkerAbsoluteHref,
   normalizeCoords,

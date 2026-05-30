@@ -72,8 +72,10 @@ export const ProfileCommunityDrawer = ({
       open={open}
       onClose={onClose}
       onOpen={() => {}}
-      PaperProps={{
-        className: stls.communityDrawerPaper,
+      slotProps={{
+        paper: {
+          className: stls.communityDrawerPaper,
+        },
       }}
     >
       <div className={stls.communityDrawerContent}>

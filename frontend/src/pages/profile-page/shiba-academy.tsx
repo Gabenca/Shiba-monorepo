@@ -147,12 +147,14 @@ export const ShibaAcademy = ({ sibaId }: ShibaAcademyProps) => {
         anchor="bottom"
         open={Boolean(selectedSkill)}
         onClose={() => setSelectedSkillId(null)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "86vh",
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "86vh",
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+            },
           },
         }}
       >

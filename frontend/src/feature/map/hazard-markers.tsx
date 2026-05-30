@@ -1,4 +1,4 @@
-import { Placemark } from "@pbe/react-yandex-maps";
+import { Placemark } from "@mr-igorinni/react-yandex-maps-fork";
 import type { Hazard } from "./general-map.utils";
 import { HAZARD_MAP_ICON_SIZE, hazardIconHrefByKind } from "./general-map.utils";
 

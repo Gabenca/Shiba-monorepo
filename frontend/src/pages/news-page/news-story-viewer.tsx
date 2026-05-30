@@ -208,7 +208,7 @@ export const NewsStoryViewer = ({
         fullWidth={false}
         maxWidth={false}
         sx={{ zIndex: NEWS_Z_INDEX_STORY_VIEWER }}
-        PaperProps={{ sx: NEWS_DIALOG_SX_STORY_VIEWER }}
+        slotProps={{ paper: { sx: NEWS_DIALOG_SX_STORY_VIEWER } }}
       >
         <DialogContent
           sx={{

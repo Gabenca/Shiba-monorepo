@@ -1,4 +1,4 @@
-import { YMaps, Map, Placemark, SearchControl } from "@pbe/react-yandex-maps";
+import { YMaps, Map, Placemark, SearchControl } from "@mr-igorinni/react-yandex-maps-fork";
 import { useRef, useState, useContext, type FC, type FormEvent } from "react";
 import { IconPawButton } from "../../shared/icons/IconPawButton";
 import stls from "./auth.module.sass";

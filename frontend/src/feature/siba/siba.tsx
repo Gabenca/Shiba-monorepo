@@ -470,8 +470,10 @@ export const Siba = ({ id }: SibaProps) => {
           open={Boolean(selectedNestedSibaId)}
           onOpen={() => {}}
           onClose={() => setSelectedNestedSibaId(null)}
-          PaperProps={{
-            sx: { ...NESTED_SIBA_DRAWER_PAPER_SX },
+          slotProps={{
+            paper: {
+              sx: { ...NESTED_SIBA_DRAWER_PAPER_SX },
+            },
           }}
         >
           {selectedNestedSibaId && <Siba id={selectedNestedSibaId} />}
@@ -482,8 +484,10 @@ export const Siba = ({ id }: SibaProps) => {
           onClose={() => setSelectedNestedSibaId(null)}
           fullWidth
           maxWidth="sm"
-          PaperProps={{
-            sx: { ...NESTED_SIBA_DIALOG_PAPER_SX },
+          slotProps={{
+            paper: {
+              sx: { ...NESTED_SIBA_DIALOG_PAPER_SX },
+            },
           }}
         >
           {selectedNestedSibaId && <Siba id={selectedNestedSibaId} />}

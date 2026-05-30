@@ -353,14 +353,16 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
         open={open}
         onOpen={() => {}}
         onClose={onClose}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "90vh",
-            overflowY: "auto",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            padding: "12px",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "90vh",
+              overflowY: "auto",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              padding: "12px",
+            },
           },
         }}
       >
@@ -371,14 +373,16 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
         open={Boolean(participantsEventId)}
         onOpen={() => {}}
         onClose={() => setParticipantsEventId(null)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "85vh",
-            overflowY: "auto",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            padding: "12px",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "85vh",
+              overflowY: "auto",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              padding: "12px",
+            },
           },
         }}
       >
@@ -389,15 +393,17 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
         open={Boolean(selectedSibaId)}
         onOpen={() => {}}
         onClose={() => setSelectedSibaId(null)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "90dvh",
-            overflowY: "auto",
-            overscrollBehavior: "contain",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            padding: "12px",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "90dvh",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              padding: "12px",
+            },
           },
         }}
       >
@@ -411,7 +417,7 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
         onClose={onClose}
         fullWidth
         maxWidth="md"
-        PaperProps={{ sx: { borderRadius: 2, padding: "12px" } }}
+        slotProps={{ paper: { sx: { borderRadius: 2, padding: "12px" } } }}
       >
         {content}
       </Dialog>
@@ -420,7 +426,7 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
         onClose={() => setParticipantsEventId(null)}
         fullWidth
         maxWidth="xs"
-        PaperProps={{ sx: { borderRadius: 2, padding: "12px" } }}
+        slotProps={{ paper: { sx: { borderRadius: 2, padding: "12px" } } }}
       >
         {participantsContent}
       </Dialog>
@@ -429,12 +435,14 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
         onClose={() => setSelectedSibaId(null)}
         fullWidth
         maxWidth="sm"
-        PaperProps={{
-          sx: {
-            borderRadius: 2,
-            maxHeight: "90dvh",
-            overflowY: "auto",
-            padding: "12px",
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 2,
+              maxHeight: "90dvh",
+              overflowY: "auto",
+              padding: "12px",
+            },
           },
         }}
       >

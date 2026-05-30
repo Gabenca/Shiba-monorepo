@@ -73,7 +73,7 @@ export const PeopleListOverlay = ({
         open={open}
         onOpen={() => {}}
         onClose={onClose}
-        PaperProps={{ className: stls.peopleOverlayPaper }}
+        slotProps={{ paper: { className: stls.peopleOverlayPaper } }}
       >
         {content}
       </SwipeableDrawer>
@@ -86,7 +86,7 @@ export const PeopleListOverlay = ({
       onClose={onClose}
       fullWidth
       maxWidth="xs"
-      PaperProps={{ className: stls.peopleOverlayPaper }}
+      slotProps={{ paper: { className: stls.peopleOverlayPaper } }}
     >
       {content}
     </Dialog>

@@ -6,7 +6,7 @@ import { getAllSibas } from "../../shared/api/sibas";
 import { uploadImage } from "../../shared/api/upload";
 import { AppContext } from "../../shared/context/app-context";
 import type { PlaceKind } from "./place-types";
-import { Map, Placemark, SearchControl, YMaps } from "@pbe/react-yandex-maps";
+import { Map, Placemark, SearchControl, YMaps } from "@mr-igorinni/react-yandex-maps-fork";
 import { IconMap } from "../../shared/icons/IconMap";
 import { IconCafe } from "../../shared/icons/IconCafe";
 import { IconPark } from "../../shared/icons/IconPark";

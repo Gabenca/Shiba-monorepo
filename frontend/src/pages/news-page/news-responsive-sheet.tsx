@@ -27,7 +27,7 @@ export const NewsResponsiveSheet = ({
         open={open}
         onClose={onClose}
         onOpen={() => {}}
-        PaperProps={{ sx: drawerSx }}
+        slotProps={{ paper: { sx: drawerSx } }}
         ModalProps={{
           keepMounted: false,
           sx: { zIndex: NEWS_Z_INDEX_LIKES_SHEET },
@@ -43,7 +43,7 @@ export const NewsResponsiveSheet = ({
       onClose={onClose}
       fullWidth
       maxWidth="xs"
-      PaperProps={{ sx: dialogSx }}
+      slotProps={{ paper: { sx: dialogSx } }}
       sx={{ zIndex: NEWS_Z_INDEX_LIKES_SHEET }}
     >
       {children}

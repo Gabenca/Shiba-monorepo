@@ -138,12 +138,14 @@ export const ClusterItemsOverlay = ({
       open={open}
       onClose={onClose}
       onOpen={() => {}}
-      PaperProps={{
-        sx: {
-          height: "auto",
-          maxHeight: "85vh",
-          borderTopLeftRadius: 16,
-          borderTopRightRadius: 16,
+      slotProps={{
+        paper: {
+          sx: {
+            height: "auto",
+            maxHeight: "85vh",
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+          },
         },
       }}
     >
@@ -155,9 +157,11 @@ export const ClusterItemsOverlay = ({
       onClose={onClose}
       fullWidth
       maxWidth="xs"
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 2,
+          },
         },
       }}
     >

@@ -23,8 +23,10 @@ export const LeaderboardSibaSheet = ({
         open={Boolean(selectedSibaId)}
         onClose={onClose}
         onOpen={() => {}}
-        PaperProps={{
-          sx: { ...LEADERBOARD_SIBA_DRAWER_PAPER_SX },
+        slotProps={{
+          paper: {
+            sx: { ...LEADERBOARD_SIBA_DRAWER_PAPER_SX },
+          },
         }}
       >
         {selectedSibaId && <Siba id={selectedSibaId} />}
@@ -38,8 +40,10 @@ export const LeaderboardSibaSheet = ({
       onClose={onClose}
       fullWidth
       maxWidth="xs"
-      PaperProps={{
-        sx: { ...LEADERBOARD_SIBA_DIALOG_PAPER_SX },
+      slotProps={{
+        paper: {
+          sx: { ...LEADERBOARD_SIBA_DIALOG_PAPER_SX },
+        },
       }}
     >
       {selectedSibaId && <Siba id={selectedSibaId} />}

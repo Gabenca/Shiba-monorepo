@@ -7,12 +7,13 @@ export default defineConfig({
     outDir: "build",
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ["react", "react-dom", "react-router-dom"],
-          mui: ["@mui/material", "@mui/styled-engine", "@emotion/react", "@emotion/styled"],
-          maps: ["@pbe/react-yandex-maps"],
-          query: ["@tanstack/react-query"],
-          forms: ["react-hook-form"],
+        manualChunks(id: string) {
+          if (id.includes("node_modules/react-dom") || id.includes("node_modules/react-router")) return "vendor";
+          if (id.includes("node_modules/react")) return "vendor";
+          if (id.includes("node_modules/@mui") || id.includes("node_modules/@emotion")) return "mui";
+          if (id.includes("react-yandex-maps")) return "maps";
+          if (id.includes("@tanstack/react-query")) return "query";
+          if (id.includes("react-hook-form")) return "forms";
         },
       },
     },

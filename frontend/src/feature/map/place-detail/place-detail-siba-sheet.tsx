@@ -19,7 +19,8 @@ export const PlaceDetailSibaSheet = ({
         open={Boolean(selectedSibaId)}
         onOpen={() => {}}
         onClose={onClose}
-        PaperProps={{
+        slotProps={{
+        paper: {
           sx: {
             height: "auto",
             maxHeight: "90dvh",
@@ -29,7 +30,8 @@ export const PlaceDetailSibaSheet = ({
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
           },
-        }}
+        },
+      }}
       >
         {selectedSibaId && <Siba id={selectedSibaId} />}
       </SwipeableDrawer>
@@ -42,12 +44,14 @@ export const PlaceDetailSibaSheet = ({
       onClose={onClose}
       fullWidth
       maxWidth="xs"
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          maxHeight: "90dvh",
-          overflowY: "auto",
-          padding: "12px",
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 2,
+            maxHeight: "90dvh",
+            overflowY: "auto",
+            padding: "12px",
+          },
         },
       }}
     >

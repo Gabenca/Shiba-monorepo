@@ -15,6 +15,6 @@
     "deploy": "npm run deploy -w shiba-map-frontend"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^10.0.0"
   }
 }

@@ -156,7 +156,7 @@ export const BreederDocumentsSection: FC<Props> = ({
         onClose={() => setViewerUrl(null)}
         fullWidth
         maxWidth="md"
-        PaperProps={{ sx: { borderRadius: 2, bgcolor: "#111" } }}
+        slotProps={{ paper: { sx: { borderRadius: 2, bgcolor: "#111" } } }}
       >
         {viewerUrl && (
           <img src={viewerUrl} alt="" className={stls.fullscreenImg} />

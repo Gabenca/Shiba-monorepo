@@ -315,7 +315,7 @@ export function CommunityPreviewDrawerProvider({
           ModalProps={{
             sx: { zIndex: COMMUNITY_PREVIEW_MODAL_Z_INDEX },
           }}
-          PaperProps={{ className: stls.drawerPaper }}
+          slotProps={{ paper: { className: stls.drawerPaper } }}
         >
           {body}
         </SwipeableDrawer>
@@ -326,7 +326,7 @@ export function CommunityPreviewDrawerProvider({
           maxWidth="xs"
           fullWidth
           sx={{ zIndex: COMMUNITY_PREVIEW_MODAL_Z_INDEX }}
-          PaperProps={{ className: stls.dialogPaper }}
+          slotProps={{ paper: { className: stls.dialogPaper } }}
         >
           {body}
         </Dialog>

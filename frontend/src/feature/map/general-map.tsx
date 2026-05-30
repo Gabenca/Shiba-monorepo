@@ -4,7 +4,7 @@ import {
   Clusterer,
   Placemark,
   SearchControl,
-} from "@pbe/react-yandex-maps";
+} from "@mr-igorinni/react-yandex-maps-fork";
 import {
   useContext,
   useEffect,
@@ -464,16 +464,18 @@ export const GeneralMap = () => {
           onOpen={() => {
             /* required by component, no-op */
           }}
-          PaperProps={{
-            sx: {
-              height: "auto",
-              maxHeight: "85vh",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              padding: "12px",
-              background: "#FFFCF5",
-              boxShadow: "none",
-              border: "none",
+          slotProps={{
+            paper: {
+              sx: {
+                height: "auto",
+                maxHeight: "85vh",
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+                padding: "12px",
+                background: "#FFFCF5",
+                boxShadow: "none",
+                border: "none",
+              },
             },
           }}
         >
@@ -490,10 +492,12 @@ export const GeneralMap = () => {
           }}
           fullWidth
           maxWidth="xs"
-          PaperProps={{
-            sx: {
-              borderRadius: 2,
-              padding: "12px",
+          slotProps={{
+            paper: {
+              sx: {
+                borderRadius: 2,
+                padding: "12px",
+              },
             },
           }}
         >
@@ -508,16 +512,18 @@ export const GeneralMap = () => {
         open={isPlacePickerOpen}
         onOpen={() => {}}
         onClose={() => setIsPlacePickerOpen(false)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "85vh",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            p: 2,
-            background: "#FFFCF5",
-            boxShadow: "none",
-            border: "none",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "85vh",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              p: 2,
+              background: "#FFFCF5",
+              boxShadow: "none",
+              border: "none",
+            },
           },
         }}
       >
@@ -534,16 +540,18 @@ export const GeneralMap = () => {
         open={isHazardPickerOpen}
         onOpen={() => {}}
         onClose={() => setIsHazardPickerOpen(false)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "85vh",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            p: 2,
-            background: "#FFFCF5",
-            boxShadow: "none",
-            border: "none",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "85vh",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              p: 2,
+              background: "#FFFCF5",
+              boxShadow: "none",
+              border: "none",
+            },
           },
         }}
       >
@@ -596,18 +604,20 @@ export const GeneralMap = () => {
         open={Boolean(isPlaceFormOpen)}
         onOpen={() => {}}
         onClose={() => setIsPlaceFormOpen(null)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "85vh",
-            overflowY: "auto",
-            overscrollBehavior: "contain",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            padding: "12px",
-            background: "#FFFCF5",
-            boxShadow: "none",
-            border: "none",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "85vh",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              padding: "12px",
+              background: "#FFFCF5",
+              boxShadow: "none",
+              border: "none",
+            },
           },
         }}
       >
@@ -624,18 +634,20 @@ export const GeneralMap = () => {
         open={Boolean(selectedPlace)}
         onOpen={() => {}}
         onClose={() => setSelectedPlace(null)}
-        PaperProps={{
-          sx: {
-            height: "auto",
-            maxHeight: "85vh",
-            overflowY: "auto",
-            overscrollBehavior: "contain",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            padding: "12px",
-            background: "#FFFCF5",
-            boxShadow: "none",
-            border: "none",
+        slotProps={{
+          paper: {
+            sx: {
+              height: "auto",
+              maxHeight: "85vh",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              padding: "12px",
+              background: "#FFFCF5",
+              boxShadow: "none",
+              border: "none",
+            },
           },
         }}
       >

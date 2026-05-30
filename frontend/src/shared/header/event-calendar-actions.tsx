@@ -1,5 +1,5 @@
 import Skeleton from "@mui/material/Skeleton";
-import { YMaps, Map, Placemark, SearchControl } from "@pbe/react-yandex-maps";
+import { YMaps, Map, Placemark, SearchControl } from "@mr-igorinni/react-yandex-maps-fork";
 import { Button, Input } from "../ui";
 import { OpenableCommunityBadge } from "../ui";
 import { IconCalendar, IconPawButton } from "../icons";

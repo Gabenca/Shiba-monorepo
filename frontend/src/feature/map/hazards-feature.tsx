@@ -1,4 +1,4 @@
-import { Placemark } from "@pbe/react-yandex-maps";
+import { Placemark } from "@mr-igorinni/react-yandex-maps-fork";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { HazardMarkers } from "./hazard-markers";
 import {

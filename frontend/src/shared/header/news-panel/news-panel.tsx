@@ -153,15 +153,17 @@ export const NewsPanel = ({ authUserId, open, onClose }: NewsPanelProps) => {
           open={open}
           onClose={onClose}
           onOpen={() => {}}
-          PaperProps={{
-            sx: {
-              height: "auto",
-              maxHeight: "90dvh",
-              padding: "12px",
-              overflowY: "auto",
-              overscrollBehavior: "contain",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
+          slotProps={{
+            paper: {
+              sx: {
+                height: "auto",
+                maxHeight: "90dvh",
+                padding: "12px",
+                overflowY: "auto",
+                overscrollBehavior: "contain",
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+              },
             },
           }}
         >
@@ -173,7 +175,7 @@ export const NewsPanel = ({ authUserId, open, onClose }: NewsPanelProps) => {
           onClose={onClose}
           fullWidth
           maxWidth="sm"
-          PaperProps={{ sx: { borderRadius: 2 } }}
+          slotProps={{ paper: { sx: { borderRadius: 2 } } }}
         >
           {content}
         </Dialog>
@@ -184,15 +186,17 @@ export const NewsPanel = ({ authUserId, open, onClose }: NewsPanelProps) => {
           open={Boolean(selectedSibaId)}
           onClose={() => setSelectedSibaId(null)}
           onOpen={() => {}}
-          PaperProps={{
-            sx: {
-              height: "auto",
-              maxHeight: "90dvh",
-              padding: "12px",
-              overflowY: "auto",
-              overscrollBehavior: "contain",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
+          slotProps={{
+            paper: {
+              sx: {
+                height: "auto",
+                maxHeight: "90dvh",
+                padding: "12px",
+                overflowY: "auto",
+                overscrollBehavior: "contain",
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+              },
             },
           }}
         >
@@ -204,8 +208,10 @@ export const NewsPanel = ({ authUserId, open, onClose }: NewsPanelProps) => {
           onClose={() => setSelectedSibaId(null)}
           fullWidth
           maxWidth="xs"
-          PaperProps={{
-            sx: { borderRadius: 2, maxHeight: "90dvh", overflowY: "auto", padding: "12px" },
+          slotProps={{
+            paper: {
+              sx: { borderRadius: 2, maxHeight: "90dvh", overflowY: "auto", padding: "12px" },
+            },
           }}
         >
           {selectedSibaId && <Siba id={selectedSibaId} />}
@@ -217,12 +223,14 @@ export const NewsPanel = ({ authUserId, open, onClose }: NewsPanelProps) => {
           open={Boolean(selectedPlace)}
           onClose={() => setSelectedPlace(null)}
           onOpen={() => {}}
-          PaperProps={{
-            sx: {
-              height: "auto",
-              maxHeight: "85vh",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
+          slotProps={{
+            paper: {
+              sx: {
+                height: "auto",
+                maxHeight: "85vh",
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+              },
             },
           }}
         >
