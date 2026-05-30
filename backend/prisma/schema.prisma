@@ -1,0 +1,455 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  user_id               String   @id
+  email                 String   @default("")
+  nickname              String   @default("")
+  tgname                String   @default("")
+  is_show_tgname        Boolean  @default(false)
+  promo_code            String?
+  invited_by_code       String?
+  account_type          String?
+  password_hash         String?
+  kennel_name           String?
+  kennel_city           String?
+  kennel_prefix         String?
+  community_id          String?
+  community_title       String?
+  community_avatar_url  String?
+  community_tg_link     String?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  siba                    Siba?
+  friends                 Friend[]             @relation("UserFriends")
+  friendOf                Friend[]             @relation("UserFriendOf")
+  communityMemberships    CommunityMembership[]
+  kennels                 Kennel[]
+  expertPosts             ExpertPost[]
+  eventParticipants       EventParticipant[]
+
+  @@index([email])
+  @@index([promo_code])
+  @@index([account_type])
+  @@map("users")
+}
+
+model Siba {
+  id                    String    @id
+  siba_user_id          String    @unique
+  siba_name             String
+  siba_icon             String    @default("default")
+  siba_gender           String
+  coordinates           Float[]
+  photos                String?
+  want_to_walk          Boolean?
+  status                String?
+  cafe                  Int?
+  park                  Int?
+  groomer               Int?
+  followers             Int?
+  followings            Int?
+  level                 Int?
+  experience_points     Int?
+  community_id          String?
+  community_title       String?
+  community_avatar_url  String?
+  community_tg_link     String?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  user                User                @relation(fields: [siba_user_id], references: [user_id])
+  publications        SibaPublication[]
+  academyProgress     AcademyProgress?
+  healthWeights       HealthWeight[]
+  healthVaccination   HealthVaccination?
+  healthTreatment     HealthTreatment?
+  healthParasite      HealthParasite?
+  healthFirstAid      HealthFirstAid?
+  healthMedicalId     HealthMedicalId?
+  sibaKennels         SibaKennel[]
+  cafeVisits          CafeVisit[]
+  parkVisits          ParkVisit[]
+  groomerVisits       GroomerVisit[]
+
+  @@index([siba_gender])
+  @@index([status])
+  @@index([community_id])
+  @@map("sibains")
+}
+
+model Cafe {
+  id          String    @id
+  name        String
+  address     String
+  coordinates Float[]
+  photo       String?
+  photos      String[]
+  description String?
+  promo_code  String?
+  rating      Float?
+  created_by  String?
+  created_at  DateTime  @default(now())
+
+  cafeVisits  CafeVisit[]
+
+  @@map("cafes")
+}
+
+model Park {
+  id          String    @id
+  name        String
+  address     String
+  coordinates Float[]
+  photo       String?
+  photos      String[]
+  description String?
+  rating      Float?
+  created_by  String?
+  created_at  DateTime  @default(now())
+
+  parkVisits  ParkVisit[]
+
+  @@map("parks")
+}
+
+model Groomer {
+  id          String    @id
+  name        String
+  address     String
+  coordinates Float[]
+  photo       String?
+  photos      String[]
+  description String?
+  rating      Float?
+  created_by  String?
+  created_at  DateTime  @default(now())
+
+  groomerVisits GroomerVisit[]
+
+  @@map("groomers")
+}
+
+model CafeVisit {
+  id         String   @id @default(uuid())
+  cafe_id    String
+  siba_id    String
+  visited_at DateTime @default(now())
+
+  cafe  Cafe  @relation(fields: [cafe_id], references: [id])
+  siba  Siba  @relation(fields: [siba_id], references: [id])
+
+  @@index([cafe_id])
+  @@index([siba_id])
+  @@index([visited_at])
+  @@map("siba_cafe_visits")
+}
+
+model ParkVisit {
+  id         String   @id @default(uuid())
+  park_id    String
+  siba_id    String
+  visited_at DateTime @default(now())
+
+  park  Park  @relation(fields: [park_id], references: [id])
+  siba  Siba  @relation(fields: [siba_id], references: [id])
+
+  @@index([park_id])
+  @@index([siba_id])
+  @@index([visited_at])
+  @@map("siba_park_visits")
+}
+
+model GroomerVisit {
+  id          String   @id @default(uuid())
+  groomer_id  String
+  siba_id     String
+  visited_at  DateTime @default(now())
+
+  groomer  Groomer  @relation(fields: [groomer_id], references: [id])
+  siba     Siba     @relation(fields: [siba_id], references: [id])
+
+  @@index([groomer_id])
+  @@index([siba_id])
+  @@index([visited_at])
+  @@map("siba_groomer_visits")
+}
+
+model Friend {
+  id             String   @id @default(uuid())
+  user_id        String
+  friend_user_id String
+  created_at     DateTime @default(now())
+
+  user       User @relation("UserFriends", fields: [user_id], references: [user_id])
+  friendUser User @relation("UserFriendOf", fields: [friend_user_id], references: [user_id])
+
+  @@index([user_id])
+  @@index([friend_user_id])
+  @@map("user_friends")
+}
+
+model Community {
+  id           String   @id
+  title        String
+  tg_link      String   @unique
+  avatar_url   String?
+  created_by   String?
+  member_count Int?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  memberships  CommunityMembership[]
+
+  @@map("communities")
+}
+
+model CommunityMembership {
+  id           String   @id @default(uuid())
+  user_id      String
+  community_id String
+  joined_at    DateTime @default(now())
+
+  user      User      @relation(fields: [user_id], references: [user_id])
+  community Community @relation(fields: [community_id], references: [id])
+
+  @@index([user_id])
+  @@index([community_id])
+  @@map("user_community_memberships")
+}
+
+model SibaPublication {
+  id         String   @id @default(uuid())
+  siba_id    String
+  created_by String
+  image_url  String
+  created_at DateTime @default(now())
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@index([siba_id])
+  @@index([created_by])
+  @@index([created_at])
+  @@map("siba_publications")
+}
+
+model NewsLike {
+  id      String @id @default(uuid())
+  item_id String
+  user_id String
+
+  @@index([item_id])
+  @@index([user_id])
+  @@map("news_likes")
+}
+
+model ExpertPost {
+  id             String   @id @default(uuid())
+  author_user_id String
+  body           String
+  created_at     DateTime @default(now())
+
+  author User @relation(fields: [author_user_id], references: [user_id])
+
+  @@index([author_user_id])
+  @@index([created_at])
+  @@map("expert_posts")
+}
+
+model AcademyProgress {
+  siba_id           String   @id
+  learned_skill_ids String[]
+  updated_at        DateTime @updatedAt
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@map("siba_academy_progress")
+}
+
+model HealthWeight {
+  id         String   @id @default(uuid())
+  siba_id    String
+  weight_kg  Float
+  measured_at DateTime @default(now())
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@index([siba_id])
+  @@map("siba_health_weight")
+}
+
+model HealthVaccination {
+  siba_id           String  @id
+  rabies_last_shot  String?
+  complex_last_shot String?
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@map("siba_health_vaccination")
+}
+
+model HealthTreatment {
+  siba_id               String  @id
+  ticks_last_treatment  String?
+  worms_last_treatment  String?
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@map("siba_health_treatments")
+}
+
+model HealthParasite {
+  siba_id          String  @id
+  drug_name        String?
+  custom_drug_name String?
+  taken_at         String?
+  cycle_days       Int?
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@map("siba_health_parasites")
+}
+
+model HealthFirstAid {
+  siba_id            String  @id
+  enterosgel         Boolean @default(false)
+  chlorhexidine      Boolean @default(false)
+  antihistamine      Boolean @default(false)
+  bandage            Boolean @default(false)
+  self_fixing_patch  Boolean @default(false)
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@map("siba_health_first_aid")
+}
+
+model HealthMedicalId {
+  siba_id String   @id
+  tags    String[]
+  note    String?
+
+  siba Siba @relation(fields: [siba_id], references: [id])
+
+  @@map("siba_health_medical_id")
+}
+
+model Kennel {
+  id                      String   @id
+  name                    String
+  prefix                  String?
+  coordinates             Float[]
+  address                 String?
+  created_by              String?
+  is_verified             Boolean  @default(false)
+  verification_status     String   @default("none")
+  verification_doc_url    String?
+  doc_kennel_registration_url String?
+  doc_vet_passport_url    String?
+  doc_awards_urls         String[]
+  created_at              DateTime @default(now())
+
+  createdBy   User?        @relation(fields: [created_by], references: [user_id])
+  sibaKennels SibaKennel[]
+
+  @@index([created_by])
+  @@map("kennels")
+}
+
+model SibaKennel {
+  id         String   @id @default(uuid())
+  siba_id    String
+  kennel_id  String
+  created_at DateTime @default(now())
+
+  siba   Siba   @relation(fields: [siba_id], references: [id])
+  kennel Kennel @relation(fields: [kennel_id], references: [id])
+
+  @@index([siba_id])
+  @@index([kennel_id])
+  @@map("siba_kennels")
+}
+
+model Hazard {
+  id         String   @id @default(uuid())
+  kind       String
+  lat        Float
+  lon        Float
+  created_at DateTime @default(now())
+  expires_at DateTime
+
+  @@index([kind])
+  @@index([expires_at])
+  @@map("hazards")
+}
+
+model PlaceRating {
+  id         String @id @default(uuid())
+  place_kind String
+  place_id   String
+  user_id    String
+  rating     Int
+
+  @@index([place_kind])
+  @@index([place_id])
+  @@index([user_id])
+  @@map("place_ratings")
+}
+
+model Event {
+  id                String   @id @default(uuid())
+  title             String
+  event_at          DateTime
+  address           String?
+  description       String?
+  organizer_user_id String
+  coordinates       Float[]
+  created_at        DateTime @default(now())
+
+  participants EventParticipant[]
+
+  @@index([event_at])
+  @@index([organizer_user_id])
+  @@map("events")
+}
+
+model EventParticipant {
+  id       String @id @default(uuid())
+  event_id String
+  user_id  String
+
+  event Event @relation(fields: [event_id], references: [id])
+  user  User  @relation(fields: [user_id], references: [user_id])
+
+  @@index([event_id])
+  @@index([user_id])
+  @@map("event_participants")
+}
+
+model Referral {
+  id                String   @id @default(uuid())
+  referrer_user_id  String
+  referred_user_id  String
+  created_at        DateTime @default(now())
+
+  @@index([referrer_user_id])
+  @@index([referred_user_id])
+  @@map("referrals")
+}
+
+model RefreshToken {
+  id         String   @id @default(uuid())
+  user_id    String
+  token      String
+  expires_at DateTime @db.Timestamptz()
+  created_at DateTime @default(now())
+
+  @@index([user_id])
+  @@map("refresh_tokens")
+}
