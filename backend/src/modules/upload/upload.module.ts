@@ -10,11 +10,20 @@ const ALLOWED_MIME_TYPES = [
   "image/gif",
 ];
 
+interface MulterFile {
+  fieldname: string;
+  originalname: string;
+  encoding: string;
+  mimetype: string;
+  buffer: Buffer;
+  size: number;
+}
+
 @Module({
   imports: [
     MulterModule.register({
       limits: { fileSize: 10 * 1024 * 1024 },
-      fileFilter: (_req: unknown, file: Express.Multer.File, cb: (error: Error | null, accept: boolean) => void) => {
+      fileFilter: (_req: unknown, file: MulterFile, cb: (error: Error | null, accept: boolean) => void) => {
         if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
           cb(null, true);
         } else {

@@ -4,6 +4,15 @@ import { createWriteStream, existsSync, mkdirSync } from "fs";
 import { v4 as uuidv4 } from "uuid";
 import sharp from "sharp";
 
+interface MulterFile {
+  fieldname: string;
+  originalname: string;
+  encoding: string;
+  mimetype: string;
+  buffer: Buffer;
+  size: number;
+}
+
 @Injectable()
 export class UploadService {
   private readonly uploadDir = join(
@@ -17,7 +26,7 @@ export class UploadService {
   private readonly ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
 
   async uploadFile(
-    file: Express.Multer.File,
+    file: MulterFile,
     subpath: string,
     maxEdge: number = 512,
   ): Promise<{ url: string }> {
@@ -51,7 +60,7 @@ export class UploadService {
   }
 
   async uploadStory(
-    file: Express.Multer.File,
+    file: MulterFile,
   ): Promise<{ url: string }> {
     return this.uploadFile(file, "stories", 1080);
   }
