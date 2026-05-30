@@ -1,0 +1,9 @@
+export { AuthPage } from "./auth-page/auth-page";
+export { HealthPassPage } from "./health-pass-page/health-pass-page";
+export { KnowledgePage } from "./knowledge-page/knowledge-page";
+export { LeaderboardPage } from "./leaderboard-page/leaderboard-page";
+export { LoginPage } from "./login-page/login";
+export { MainPage } from "./main-page/main-page";
+export { NewsPage } from "./news-page/news-page";
+export { ProfilePage } from "./profile-page/profile";
+export { ShibaAcademyPage } from "./shiba-academy-page/shiba-academy-page";
