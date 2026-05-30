@@ -32,6 +32,4 @@ build
 # Test / coverage artifacts
 coverage
 .nyc_output
-opencode.*
-.gitignore
 
