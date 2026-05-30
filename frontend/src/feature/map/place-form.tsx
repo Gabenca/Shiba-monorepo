@@ -6,36 +6,12 @@ import { getAllSibas } from "../../shared/api/sibas";
 import { uploadImage } from "../../shared/api/upload";
 import { AppContext } from "../../shared/context/app-context";
 import type { PlaceKind } from "./place-types";
-import { Map, Placemark, SearchControl, YMaps } from "@mr-igorinni/react-yandex-maps-fork";
+import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapDefaultMarker, YMapZoomControl, YMapListener } from "ymap3-components";
+import type { YMap as YMapType, LngLat } from "@yandex/ymaps3-types";
 import { IconMap } from "../../shared/icons/IconMap";
-import { IconCafe } from "../../shared/icons/IconCafe";
-import { IconPark } from "../../shared/icons/IconPark";
-import { IconGroomer } from "../../shared/icons/IconGroomer";
-import { renderToStaticMarkup } from "react-dom/server";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { savePlaceVisit } from "./general-map.utils";
 import stls from "./place-sheet.module.sass";
-
-type MapActionTick = {
-  globalPixelCenter: [number, number];
-  zoom: number;
-};
-
-type MapTargetPayload = {
-  options: {
-    get: (name: "projection") => {
-      fromGlobalPixels: (
-        globalPixelCenter: [number, number],
-        zoom: number,
-      ) => [number, number];
-    };
-  };
-};
-
-interface MapActionTickEvent {
-  get(key: "target"): MapTargetPayload;
-  get(key: "tick"): MapActionTick;
-}
 
 type GeoObjectLike = {
   getAddressLine?: () => string;
@@ -63,6 +39,12 @@ type PlaceFormProps = {
   onClose: () => void;
 };
 
+const colorByKind: Record<string, string> = {
+  cafe: "#795548",
+  park: "#4CAF50",
+  groomer: "#2196F3",
+};
+
 export const PlaceForm = ({ kind, onClose }: PlaceFormProps) => {
   const { authUserId, mySiba, setMySiba, user } = useContext(AppContext);
   const isBreederAccount = user?.account_type === "breeder";
@@ -86,24 +68,12 @@ export const PlaceForm = ({ kind, onClose }: PlaceFormProps) => {
 
   const ymapsApiKey = import.meta.env.VITE_YMAPS_API_KEY as string | undefined;
 
-  const mapRef = useRef<ymaps.Map | undefined>(undefined);
+  const mapRef = useRef<YMapType | null>(null);
   const placePhotoInputRef = useRef<HTMLInputElement>(null);
   /** `"append"` — добавить слоты; число — заменить фото по индексу (один файл). */
   const photoPickModeRef = useRef<"append" | number>("append");
 
   const initialCenter: [number, number] = [55.75, 37.57];
-
-  const iconHrefByKind = {
-    cafe: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-      renderToStaticMarkup(<IconCafe />),
-    )}`,
-    park: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-      renderToStaticMarkup(<IconPark />),
-    )}`,
-    groomer: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-      renderToStaticMarkup(<IconGroomer />),
-    )}`,
-  } as const;
 
   const getYmaps = () => {
     return (window as unknown as { ymaps?: YMapsApi }).ymaps;
@@ -179,9 +149,11 @@ export const PlaceForm = ({ kind, onClose }: PlaceFormProps) => {
           position.coords.latitude,
           position.coords.longitude,
         ];
-        mapRef.current?.setCenter?.(next, 14, {
+        mapRef.current?.setLocation({
+          center: [position.coords.longitude, position.coords.latitude],
+          zoom: 14,
           duration: 500,
-          timingFunction: "ease-in-out",
+          easing: "ease-in-out",
         });
         setPreviewCoords(next);
         setCoords(next);
@@ -393,52 +365,44 @@ export const PlaceForm = ({ kind, onClose }: PlaceFormProps) => {
 
         <div className={stls.mapCard}>
           {ymapsApiKey ? (
-            <YMaps query={{ apikey: ymapsApiKey }}>
-              <Map
-                height="180px"
-                width="100%"
-                instanceRef={mapRef}
-                modules={["control.ZoomControl"]}
-                onActionTickComplete={(e: MapActionTickEvent) => {
-                  const projection = e.get("target").options.get("projection");
-                  const { globalPixelCenter, zoom } = e.get("tick");
-                  const next = projection.fromGlobalPixels(
-                    globalPixelCenter,
-                    zoom,
-                  );
-                  setPreviewCoords(next);
-                  setCoords(next);
-                  getAddressFromCoords(next).then((addressText) => {
-                    setResolvedAddressText(
-                      addressText ??
-                        `${next[0].toFixed(5)}, ${next[1].toFixed(5)}`,
-                    );
-                  });
-                }}
-                defaultState={{
-                  center: (previewCoords ?? initialCenter) as [number, number],
-                  zoom: 14,
-                  controls: ["zoomControl"],
-                }}
-              >
-                <SearchControl
-                  options={{ float: "right", noPlacemark: true }}
-                />
-                <Placemark
-                  geometry={
-                    (coords ?? previewCoords ?? initialCenter) as [
-                      number,
-                      number,
-                    ]
-                  }
-                  options={{
-                    iconLayout: "default#image",
-                    iconImageHref: iconHrefByKind[kind],
-                    iconImageSize: [40, 40],
+            <YMapComponentsProvider apiKey={ymapsApiKey}>
+              <div style={{ height: "180px", width: "100%" }}>
+                <YMap
+                  ref={mapRef}
+                  location={{
+                    center: [(previewCoords ?? initialCenter)[1], (previewCoords ?? initialCenter)[0]] as [number, number],
+                    zoom: 14,
                   }}
-                />
-              </Map>
-            </YMaps>
+                >
+                  <YMapDefaultSchemeLayer />
+                  <YMapDefaultFeaturesLayer />
+                  <YMapZoomControl />
+                  <YMapListener
+                    onUpdate={(obj: { location: { center: LngLat; zoom: number } }) => {
+                      const c = obj?.location?.center;
+                      if (c) {
+                        const next: [number, number] = [c[1], c[0]];
+                        setPreviewCoords(next);
+                        setCoords(next);
+                        getAddressFromCoords(next).then((addressText) => {
+                          setResolvedAddressText(
+                            addressText ??
+                              `${next[0].toFixed(5)}, ${next[1].toFixed(5)}`,
+                          );
+                        });
+                      }
+                    }}
+                  />
+                  <YMapDefaultMarker
+                    coordinates={(() => {
+                      const c = (coords ?? previewCoords ?? initialCenter) as [number, number];
+                      return [c[1], c[0]];
+                    })()}
+                    color={colorByKind[kind]}
+                  />
+                </YMap>
+              </div>
+            </YMapComponentsProvider>
           ) : (
             <span className={stls.error}>
               Не задан ключ карты (`VITE_YMAPS_API_KEY`). Карта не отобразится.

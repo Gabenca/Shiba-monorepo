@@ -1,14 +1,18 @@
-import { Placemark } from "@mr-igorinni/react-yandex-maps-fork";
+import { YMapDefaultMarker } from "ymap3-components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { HazardMarkers } from "./hazard-markers";
 import {
   fetchActiveHazards,
   insertHazard,
   type HazardKind,
-  HAZARD_MAP_ICON_SIZE,
-  hazardIconHrefByKind,
 } from "./general-map.utils";
 import stls from "./map.module.sass";
+
+const hazardColorByKind: Record<string, string> = {
+  doghunters: "#E53935",
+  reagents: "#1E88E5",
+  salute: "#FB8C00",
+};
 
 type Props = {
   addingKind: HazardKind | null;
@@ -36,14 +40,10 @@ export const HazardsFeature = ({
     <>
       <HazardMarkers hazards={hazardsQuery.data ?? []} />
       {addingKind && pendingCoords && (
-        <Placemark
+        <YMapDefaultMarker
           key="haz-pending"
-          geometry={pendingCoords}
-          options={{
-            iconLayout: "default#image",
-            iconImageHref: hazardIconHrefByKind[addingKind],
-            iconImageSize: HAZARD_MAP_ICON_SIZE,
-          }}
+          coordinates={[pendingCoords[1], pendingCoords[0]]}
+          color={hazardColorByKind[addingKind] ?? "#E53935"}
         />
       )}
       {addingKind && pendingCoords && (

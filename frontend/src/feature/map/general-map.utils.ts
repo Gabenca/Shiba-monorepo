@@ -351,7 +351,8 @@ export const onMapActionTickComplete = (
 };
 
 export const requestBrowserLocation = (params: {
-  mapRef: { current: ymaps.Map | undefined };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mapRef: { current: any };
   setIsShowAccept: (v: boolean) => void;
   setCoordinates: (v: [number, number]) => void;
 }) => {
@@ -364,9 +365,11 @@ export const requestBrowserLocation = (params: {
       position.coords.longitude,
     ];
     setCoordinates(next);
-    mapRef.current?.setCenter?.(next, 14, {
+    mapRef.current?.setLocation({
+      center: [position.coords.longitude, position.coords.latitude],
+      zoom: 14,
       duration: 500,
-      timingFunction: "ease-in-out",
+      easing: "ease-in-out",
     });
   });
 };

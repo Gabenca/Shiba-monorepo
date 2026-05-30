@@ -1,5 +1,7 @@
-import { YMaps, Map, Placemark, SearchControl } from "@mr-igorinni/react-yandex-maps-fork";
-import { useRef, useState, useContext, type FC, type FormEvent } from "react";
+import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapDefaultMarker, YMapZoomControl, YMapListener } from "ymap3-components";
+import type { YMap as YMapType } from "@yandex/ymaps3-types";
+import type { LngLat } from "@yandex/ymaps3-types";
+import { useRef, useState, useContext, useCallback, type FC, type FormEvent } from "react";
 import { IconPawButton } from "../../shared/icons/IconPawButton";
 import stls from "./auth.module.sass";
 import { Button, IconButton } from "../../shared/ui";
@@ -16,7 +18,7 @@ import {
 } from "../../shared/api/referrals";
 import { IconRight } from "../../shared/icons";
 import { DEFAULT_MAP_CENTER, getYmapsApiKey } from "./fourth-step.constants";
-import type { FourthStepProps, MapActionTickEvent } from "./fourth-step.types";
+import type { FourthStepProps } from "./fourth-step.types";
 import {
   buildSibaRow,
   buildUsersUpsertRow,
@@ -42,7 +44,7 @@ export const FourthStep: FC<FourthStepProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isAccept, setIsAccept] = useState(false);
 
-  const mapRef = useRef<ymaps.Map | undefined>(undefined);
+  const mapRef = useRef<YMapType | null>(null);
   const navigate = useNavigate();
   const { checkAuth } = useContext(AppContext);
 
@@ -59,16 +61,12 @@ export const FourthStep: FC<FourthStepProps> = ({
       (position) => {
         setIsAccept(true);
         setCoordinates([position.coords.latitude, position.coords.longitude]);
-        if (position.coords.latitude) {
-          mapRef?.current?.setCenter(
-            [position.coords.latitude, position.coords.longitude],
-            14,
-            {
-              duration: 500,
-              timingFunction: "ease-in-out",
-            },
-          );
-        }
+        mapRef?.current?.setLocation({
+          center: [position.coords.longitude, position.coords.latitude],
+          zoom: 14,
+          duration: 500,
+          easing: "ease-in-out",
+        });
       },
       (err) => {
         setError(err.message);
@@ -76,14 +74,18 @@ export const FourthStep: FC<FourthStepProps> = ({
     );
   };
 
-  function onActionTickComplete(e: MapActionTickEvent) {
-    const projection = e.get("target").options.get("projection");
-    const { globalPixelCenter, zoom } = e.get("tick");
-    setCoordinates(projection.fromGlobalPixels(globalPixelCenter, zoom));
-    if (!isAccept) {
-      setIsAccept(true);
-    }
-  }
+  const handleMapUpdate = useCallback(
+    (obj: { location: { center: LngLat; zoom: number }; mapInAction: boolean }) => {
+      if (obj?.location?.center) {
+        const c = obj.location.center;
+        setCoordinates([c[1], c[0]]);
+        if (!isAccept) {
+          setIsAccept(true);
+        }
+      }
+    },
+    [isAccept],
+  );
 
   const handleRegister = async () => {
     setError(null);
@@ -219,31 +221,25 @@ export const FourthStep: FC<FourthStepProps> = ({
         Подтвердите ваше местоположение для быстрого поиска друзей рядом
       </div>
       {ymapsApiKey ? (
-        <YMaps query={{ apikey: ymapsApiKey }}>
-          <Map
-            instanceRef={mapRef}
-            onActionTickComplete={onActionTickComplete}
-            modules={["control.ZoomControl"]}
-            defaultState={{
-              center: coordinates,
-              zoom: 10,
-              controls: ["zoomControl"],
-            }}
-            width="100%"
-          >
-            <SearchControl options={{ float: "right", noPlacemark: true }} />
-
-            <Placemark
-              geometry={coordinates}
-              modules={["geoObject.addon.balloon"]}
-              options={{
-                iconLayout: "default#image",
-                iconImageHref: "sibka-icon.png",
-                iconImageSize: [42, 42],
-              }}
-            />
-          </Map>
-        </YMaps>
+        <YMapComponentsProvider apiKey={ymapsApiKey}>
+          <div style={{ width: "100%" }}>
+            <YMap
+              ref={mapRef}
+              location={{ center: [coordinates[1], coordinates[0]], zoom: 10 }}
+            >
+              <YMapDefaultSchemeLayer />
+              <YMapDefaultFeaturesLayer />
+              <YMapZoomControl />
+              <YMapListener
+                onUpdate={handleMapUpdate}
+              />
+              <YMapDefaultMarker
+                coordinates={[coordinates[1], coordinates[0]]}
+                color="#E53935"
+              />
+            </YMap>
+          </div>
+        </YMapComponentsProvider>
       ) : (
         <span style={{ fontSize: "12px", color: "#E95B47" }}>
           Не задан ключ карты. Добавьте VITE_YMAPS_API_KEY в env.

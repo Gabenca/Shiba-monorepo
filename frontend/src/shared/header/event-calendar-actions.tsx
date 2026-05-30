@@ -1,11 +1,11 @@
 import Skeleton from "@mui/material/Skeleton";
-import { YMaps, Map, Placemark, SearchControl } from "@mr-igorinni/react-yandex-maps-fork";
+import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapDefaultMarker, YMapListener } from "ymap3-components";
+import type { LngLat } from "@yandex/ymaps3-types";
 import { Button, Input } from "../ui";
 import { OpenableCommunityBadge } from "../ui";
 import { IconCalendar, IconPawButton } from "../icons";
 import stls from "./event-calendar.module.sass";
 import type {
-  CalendarMapActionTickEvent,
   EventRow,
   ParticipantRow,
   SibaMini,
@@ -211,40 +211,30 @@ export const EventCalendarActions = ({
           />
           {ymapsApiKey && (
             <div className={stls.miniMap}>
-              <YMaps query={{ apikey: ymapsApiKey }}>
-                <Map
-                  width="100%"
-                  height={180}
-                  defaultState={{ center: coords, zoom: 12 }}
-                  onActionTickComplete={(evt: CalendarMapActionTickEvent) => {
-                    const projection = (
-                      evt.get("target") as {
-                        options: {
-                          get: () => {
-                            fromGlobalPixels: (
-                              px: [number, number],
-                              z: number,
-                            ) => [number, number];
-                          };
-                        };
-                      }
-                    ).options.get();
-                    const tick = evt.get("tick") as {
-                      globalPixelCenter: [number, number];
-                      zoom: number;
-                    };
-                    const next = projection.fromGlobalPixels(
-                      tick.globalPixelCenter,
-                      tick.zoom,
-                    );
-                    setCoords(next);
-                    getAddressFromCoords(next).then((a) => a && setAddress(a));
-                  }}
-                >
-                  <SearchControl options={{ float: "right", noPlacemark: true }} />
-                  <Placemark geometry={coords} options={{ preset: "islands#redIcon" }} />
-                </Map>
-              </YMaps>
+              <YMapComponentsProvider apiKey={ymapsApiKey}>
+                <div style={{ width: "100%", height: 180 }}>
+                  <YMap
+                    location={{ center: [coords[1], coords[0]], zoom: 12 }}
+                  >
+                    <YMapDefaultSchemeLayer />
+                    <YMapDefaultFeaturesLayer />
+                    <YMapListener
+                      onUpdate={(obj: { location: { center: LngLat; zoom: number } }) => {
+                        const c = obj?.location?.center;
+                        if (c) {
+                          const next: [number, number] = [c[1], c[0]];
+                          setCoords(next);
+                          getAddressFromCoords(next).then((a) => a && setAddress(a));
+                        }
+                      }}
+                    />
+                    <YMapDefaultMarker
+                      coordinates={[coords[1], coords[0]]}
+                      color="#E53935"
+                    />
+                  </YMap>
+                </div>
+              </YMapComponentsProvider>
             </div>
           )}
           <div className={stls.eventMeta}>

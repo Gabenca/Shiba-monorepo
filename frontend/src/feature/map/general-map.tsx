@@ -1,10 +1,5 @@
-import {
-  YMaps,
-  Map,
-  Clusterer,
-  Placemark,
-  SearchControl,
-} from "@mr-igorinni/react-yandex-maps-fork";
+import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapDefaultMarker, YMapZoomControl, YMapListener } from "ymap3-components";
+import type { YMap as YMapType, LngLat } from "@yandex/ymaps3-types";
 import {
   useContext,
   useEffect,
@@ -14,23 +9,15 @@ import {
 } from "react";
 import { AppContext } from "../../shared/context/app-context";
 import stls from "./map.module.sass";
-import type { ShibaType } from "../../shared/types";
 import { useLocation } from "react-router-dom";
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import { Siba } from "..";
 import { MapVerificationOverlay } from "./map-verification-overlay";
 import {
-  extractClusterItems,
   jitterCoords,
   normalizeCoords,
-  onMapActionTickComplete,
   requestBrowserLocation,
-  getSibaMarkerHref,
-  breederMapHouseMarkerHref,
-  ensurePulsingSibaMarkerHref,
   type ClusterItem,
-  type MapActionTickEvent,
-  type ClusterEventUnknown,
   verifyFileToSibaPhoto,
   type HazardKind,
 } from "./general-map.utils";
@@ -46,19 +33,30 @@ import { PlaceKindPicker } from "./place-kind-picker";
 import { MapAddMenu } from "./map-add-menu";
 import {
   getSibaStatus,
-  isGreenStatus,
   SHIBA_STATUSES,
 } from "../../shared/utils/siba-status";
-import { placeIconHrefByKind } from "./general-map.utils";
 
 const ymapsApiKey = import.meta.env.VITE_YMAPS_API_KEY as string | undefined;
 
 // placeIconHrefByKind is provided by utils
 
+const placeColorByKind: Record<string, string> = {
+  cafe: "#795548",
+  park: "#4CAF50",
+  groomer: "#2196F3",
+};
+
+const statusColorMap: Record<string, string> = {
+  walk: "#4CAF50",
+  home: "#2196F3",
+  away: "#FF9800",
+  lost: "#E53935",
+};
+
 export const GeneralMap = () => {
   const { sibaIns, mySiba, setMySiba, authUserId, user } =
     useContext(AppContext);
-  const mapRef = useRef<ymaps.Map | undefined>(undefined);
+  const mapRef = useRef<YMapType | null>(null);
   const verifyFileInputRef = useRef<HTMLInputElement | null>(null);
   const [clusterItems, setClusterItems] = useState<ClusterItem[] | null>(null);
   const location = useLocation();
@@ -87,65 +85,6 @@ export const GeneralMap = () => {
   const [pendingHazardCoords, setPendingHazardCoords] = useState<
     [number, number] | null
   >(null);
-  const clusterEventsAttachedRef = useRef(false);
-  const [pulsingWalkHrefByIcon, setPulsingWalkHrefByIcon] = useState<
-    Record<string, string>
-  >({});
-
-  useEffect(() => {
-    const icons = new Set<string>();
-    for (const el of sibaIns) {
-      if (el.account_type === "breeder") continue;
-      if (!el.coordinates) continue;
-      if (!el.photos && !el.is_verified) continue;
-      if (getSibaStatus(el) !== "walk") continue;
-      icons.add(el.siba_icon || "default");
-    }
-    const list = [...icons];
-    if (!list.length) return;
-    let cancelled = false;
-    void (async () => {
-      const updates: Record<string, string> = {};
-      await Promise.all(
-        list.map(async (ic) => {
-          try {
-            updates[ic] = await ensurePulsingSibaMarkerHref(ic);
-          } catch {
-            updates[ic] = getSibaMarkerHref(ic);
-          }
-        }),
-      );
-      if (cancelled) return;
-      setPulsingWalkHrefByIcon((prev) => {
-        const next = { ...prev };
-        let changed = false;
-        for (const [k, v] of Object.entries(updates)) {
-          if (next[k] !== v) {
-            next[k] = v;
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [sibaIns]);
-
-  const handleClusterClick = (e: unknown) => {
-    const items = extractClusterItems({
-      event: e as ClusterEventUnknown,
-      sibaIns,
-      cafes: cafesQuery.data ?? [],
-      parks: parksQuery.data ?? [],
-      groomers: groomersQuery.data ?? [],
-    });
-    if (items.length) setClusterItems(items);
-  };
-
-  const onActionTickComplete = (e: MapActionTickEvent) =>
-    onMapActionTickComplete(e, setCoordinates);
 
   useEffect(() => {
     if (mySiba?.coordinates) {
@@ -232,95 +171,57 @@ export const GeneralMap = () => {
         }
       >
         {ymapsApiKey ? (
-          <YMaps query={{ apikey: ymapsApiKey }}>
-            <Map
-              height="88vh"
-              width="100%"
-              instanceRef={mapRef}
-              onLoad={() => setIsMapLoading(false)}
-              onActionTickComplete={onActionTickComplete}
-              modules={["control.ZoomControl"]}
-              defaultState={{
-                center: coordinates,
-                zoom: 10,
-                controls: ["zoomControl"],
-              }}
-              onClick={(evt: { get: (k: "coords") => [number, number] }) => {
-                if (!addingHazardKind) return;
-                const coords = evt.get("coords");
-                setPendingHazardCoords(coords);
-              }}
-            >
-              <SearchControl options={{ float: "right", noPlacemark: true }} />
-              {isVerified && (
-                <Clusterer
-                  options={{ clusterDisableClickZoom: true }}
-                  instanceRef={(
-                    inst: {
-                      events?: {
-                        add: (name: string, cb: (e: unknown) => void) => void;
-                      };
-                    } | null,
-                  ) => {
-                    if (!inst || clusterEventsAttachedRef.current) return;
-                    clusterEventsAttachedRef.current = true;
-                    inst.events?.add("click", handleClusterClick);
+          <YMapComponentsProvider apiKey={ymapsApiKey} onLoad={() => setIsMapLoading(false)}>
+            <div style={{ height: "88vh", width: "100%" }}>
+              <YMap
+                ref={mapRef}
+                location={{ center: [coordinates[1], coordinates[0]], zoom: 10 }}
+              >
+                <YMapDefaultSchemeLayer />
+                <YMapDefaultFeaturesLayer />
+                <YMapZoomControl />
+                <YMapListener
+                  onUpdate={(obj: { location: { center: LngLat; zoom: number } }) => {
+                    const c = obj?.location?.center;
+                    if (c) {
+                      setCoordinates([c[1], c[0]]);
+                    }
                   }}
-                >
+                  onClick={(_object, event) => {
+                    if (!addingHazardKind) return;
+                    if (event?.coordinates) {
+                      setPendingHazardCoords([event.coordinates[1], event.coordinates[0]]);
+                    }
+                  }}
+                />
+              {isVerified && (
+                <>
                   {sibaIns
-                    // Показываем сиб на карте, если он прошёл верификацию:
-                    // фото ИЛИ приглашение по промокоду (computed `is_verified` из view).
-                    .filter((el: ShibaType) => {
+                    .filter((el) => {
                       if (!el.coordinates) return false;
                       return !!(el.photos || el.is_verified);
                     })
-                    .map((el: ShibaType) => {
+                    .map((el) => {
                       const normalized = normalizeCoords(el.coordinates);
                       if (!normalized) return null;
                       const status = getSibaStatus(el);
-                      const isWalkStatus = status === "walk";
                       const isBreederMarker = el.account_type === "breeder";
-                      const walkIconKey = el.siba_icon || "default";
-
-                      const displayCoords = jitterCoords(
-                        normalized,
-                        // стабильный seed на конкретную сибу
-                        el.siba_user_id ?? el.id,
-                      );
+                      const displayCoords = jitterCoords(normalized, el.siba_user_id ?? el.id);
+                      const hintLabel = status
+                        ? SHIBA_STATUSES.find((x) => x.id === status)?.label
+                        : undefined;
+                      const color = isBreederMarker ? "#9C27B0" : (statusColorMap[status || ""] || "#E53935");
 
                       return (
-                        <Placemark
+                        <YMapDefaultMarker
+                          key={el.id}
+                          coordinates={[displayCoords[1], displayCoords[0]]}
+                          title={hintLabel}
+                          color={color}
                           onClick={() => {
                             setIsOpenSiba(true);
                             setSelectedSibaId(el.id);
                           }}
-                          key={el.id}
-                          options={{
-                            iconLayout: "default#image",
-                            iconImageHref: isBreederMarker
-                              ? breederMapHouseMarkerHref
-                              : isWalkStatus
-                                ? (pulsingWalkHrefByIcon[walkIconKey] ??
-                                  getSibaMarkerHref(el?.siba_icon))
-                                : getSibaMarkerHref(el?.siba_icon),
-                            iconImageSize: isBreederMarker
-                              ? [40, 40]
-                              : isWalkStatus
-                                ? [64, 64]
-                                : isGreenStatus(status)
-                                  ? [48, 48]
-                                  : [42, 42],
-                          }}
-                          properties={{
-                            hintContent: (() => {
-                              if (!status) return undefined;
-                              return SHIBA_STATUSES.find((x) => x.id === status)
-                                ?.label;
-                            })(),
-                            siba_id: el.id,
-                            item_type: "siba",
-                          }}
-                          geometry={displayCoords}
                         />
                       );
                     })}
@@ -328,23 +229,12 @@ export const GeneralMap = () => {
                     const norm = normalizeCoords(p.coordinates);
                     if (!norm) return null;
                     return (
-                      <Placemark
+                      <YMapDefaultMarker
                         key={`cafe-${p.id}`}
-                        geometry={norm}
-                        properties={{
-                          hintContent: p.name,
-                          item_type: "place",
-                          place_kind: "cafe",
-                          place_id: p.id,
-                        }}
-                        options={{
-                          iconLayout: "default#image",
-                          iconImageHref: placeIconHrefByKind.cafe,
-                          iconImageSize: [40, 40],
-                        }}
-                        onClick={() =>
-                          setSelectedPlace({ kind: "cafe", place: p })
-                        }
+                        coordinates={[norm[1], norm[0]]}
+                        title={p.name}
+                        color={placeColorByKind.cafe}
+                        onClick={() => setSelectedPlace({ kind: "cafe", place: p })}
                       />
                     );
                   })}
@@ -352,23 +242,12 @@ export const GeneralMap = () => {
                     const norm = normalizeCoords(p.coordinates);
                     if (!norm) return null;
                     return (
-                      <Placemark
+                      <YMapDefaultMarker
                         key={`park-${p.id}`}
-                        geometry={norm}
-                        properties={{
-                          hintContent: p.name,
-                          item_type: "place",
-                          place_kind: "park",
-                          place_id: p.id,
-                        }}
-                        options={{
-                          iconLayout: "default#image",
-                          iconImageHref: placeIconHrefByKind.park,
-                          iconImageSize: [40, 40],
-                        }}
-                        onClick={() =>
-                          setSelectedPlace({ kind: "park", place: p })
-                        }
+                        coordinates={[norm[1], norm[0]]}
+                        title={p.name}
+                        color={placeColorByKind.park}
+                        onClick={() => setSelectedPlace({ kind: "park", place: p })}
                       />
                     );
                   })}
@@ -376,23 +255,12 @@ export const GeneralMap = () => {
                     const norm = normalizeCoords(p.coordinates);
                     if (!norm) return null;
                     return (
-                      <Placemark
+                      <YMapDefaultMarker
                         key={`groomer-${p.id}`}
-                        geometry={norm}
-                        properties={{
-                          hintContent: p.name,
-                          item_type: "place",
-                          place_kind: "groomer",
-                          place_id: p.id,
-                        }}
-                        options={{
-                          iconLayout: "default#image",
-                          iconImageHref: placeIconHrefByKind.groomer,
-                          iconImageSize: [40, 40],
-                        }}
-                        onClick={() =>
-                          setSelectedPlace({ kind: "groomer", place: p })
-                        }
+                        coordinates={[norm[1], norm[0]]}
+                        title={p.name}
+                        color={placeColorByKind.groomer}
+                        onClick={() => setSelectedPlace({ kind: "groomer", place: p })}
                       />
                     );
                   })}
@@ -402,10 +270,11 @@ export const GeneralMap = () => {
                     pendingCoords={pendingHazardCoords}
                     setPendingCoords={setPendingHazardCoords}
                   />
-                </Clusterer>
+                </>
               )}
-            </Map>
-          </YMaps>
+            </YMap>
+            </div>
+          </YMapComponentsProvider>
         ) : (
           <div className={stls.verifyOverlay}>
             <div className={stls.verifyCard}>
