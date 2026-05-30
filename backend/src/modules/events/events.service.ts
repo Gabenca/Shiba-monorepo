@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException, ConflictException } from "@nestjs/common";
 import { v4 as uuidv4 } from "uuid";
 import { PrismaService } from "../../common/prisma.service";
+import { Prisma } from "../../generated/prisma/client";
 import { CreateEventDto } from "./dto/create-event.dto";
 import { UpdateEventDto } from "./dto/update-event.dto";
 
@@ -39,7 +40,7 @@ export class EventsService {
 
   async update(id: string, dto: UpdateEventDto) {
     await this.getById(id);
-    const data: Record<string, unknown> = {};
+    const data: Prisma.EventUpdateInput = {};
     if (dto.title !== undefined) data.title = dto.title;
     if (dto.eventAt !== undefined) data.event_at = new Date(dto.eventAt);
     if (dto.address !== undefined) data.address = dto.address;

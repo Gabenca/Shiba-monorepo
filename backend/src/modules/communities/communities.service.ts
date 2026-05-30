@@ -52,7 +52,7 @@ export class CommunitiesService {
 
   async assignUserToCommunity(userId: string, communityId: string) {
     const existing = await this.prisma.communityMembership.findFirst({
-      where: { user_id: userId },
+      where: { user_id: userId, community_id: communityId },
     });
     if (existing) {
       return this.prisma.communityMembership.update({
@@ -72,7 +72,25 @@ export class CommunitiesService {
   async getMembers(communityId: string) {
     return this.prisma.communityMembership.findMany({
       where: { community_id: communityId },
-      include: { user: true },
+      select: {
+        user_id: true,
+        community_id: true,
+        joined_at: true,
+        user: {
+          select: {
+            user_id: true,
+            nickname: true,
+            tgname: true,
+            is_show_tgname: true,
+            account_type: true,
+            kennel_name: true,
+            community_id: true,
+            community_title: true,
+            community_avatar_url: true,
+            community_tg_link: true,
+          },
+        },
+      },
     });
   }
 

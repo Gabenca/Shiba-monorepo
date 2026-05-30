@@ -94,15 +94,30 @@ export class NewsFeedService {
     const sibaIds = sibas.map((s) => s.id);
     if (sibaIds.length === 0) return [];
 
+    const sibaMap = new Map(sibas.map((s) => [s.id, s]));
+
     const items: FeedItem[] = [];
 
-    const cafeVisits = await this.prisma.cafeVisit.findMany({
-      where: { siba_id: { in: sibaIds } },
-      orderBy: { visited_at: "desc" },
-      take: 50,
-    });
+    const [cafeVisits, parkVisits, groomerVisits] = await Promise.all([
+      this.prisma.cafeVisit.findMany({
+        where: { siba_id: { in: sibaIds } },
+        orderBy: { visited_at: "desc" },
+        take: 50,
+      }),
+      this.prisma.parkVisit.findMany({
+        where: { siba_id: { in: sibaIds } },
+        orderBy: { visited_at: "desc" },
+        take: 50,
+      }),
+      this.prisma.groomerVisit.findMany({
+        where: { siba_id: { in: sibaIds } },
+        orderBy: { visited_at: "desc" },
+        take: 50,
+      }),
+    ]);
+
     for (const v of cafeVisits) {
-      const siba = sibas.find((s) => s.id === v.siba_id);
+      const siba = sibaMap.get(v.siba_id);
       items.push({
         id: v.id,
         date: v.visited_at.toISOString(),
@@ -116,14 +131,8 @@ export class NewsFeedService {
         target: { placeId: v.cafe_id },
       });
     }
-
-    const parkVisits = await this.prisma.parkVisit.findMany({
-      where: { siba_id: { in: sibaIds } },
-      orderBy: { visited_at: "desc" },
-      take: 50,
-    });
     for (const v of parkVisits) {
-      const siba = sibas.find((s) => s.id === v.siba_id);
+      const siba = sibaMap.get(v.siba_id);
       items.push({
         id: v.id,
         date: v.visited_at.toISOString(),
@@ -137,14 +146,8 @@ export class NewsFeedService {
         target: { placeId: v.park_id },
       });
     }
-
-    const groomerVisits = await this.prisma.groomerVisit.findMany({
-      where: { siba_id: { in: sibaIds } },
-      orderBy: { visited_at: "desc" },
-      take: 50,
-    });
     for (const v of groomerVisits) {
-      const siba = sibas.find((s) => s.id === v.siba_id);
+      const siba = sibaMap.get(v.siba_id);
       items.push({
         id: v.id,
         date: v.visited_at.toISOString(),
@@ -227,12 +230,14 @@ export class NewsFeedService {
     const sibaIds = sibas.map((s) => s.id);
     if (sibaIds.length === 0) return [];
 
+    const sibaMap = new Map(sibas.map((s) => [s.id, s]));
+
     const progresses = await this.prisma.academyProgress.findMany({
       where: { siba_id: { in: sibaIds } },
       orderBy: { updated_at: "desc" },
     });
     return progresses.map((a) => {
-      const siba = sibas.find((s) => s.id === a.siba_id);
+      const siba = sibaMap.get(a.siba_id);
       return {
         id: a.siba_id,
         date: a.updated_at.toISOString(),
@@ -257,13 +262,15 @@ export class NewsFeedService {
     const sibaIds = sibas.map((s) => s.id);
     if (sibaIds.length === 0) return [];
 
+    const sibaMap = new Map(sibas.map((s) => [s.id, s]));
+
     const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const pubs = await this.prisma.sibaPublication.findMany({
       where: { siba_id: { in: sibaIds }, created_at: { gt: since24h } },
       orderBy: { created_at: "desc" },
     });
     return pubs.map((p) => {
-      const siba = sibas.find((s) => s.id === p.siba_id);
+      const siba = sibaMap.get(p.siba_id);
       return {
         id: p.id,
         date: p.created_at.toISOString(),

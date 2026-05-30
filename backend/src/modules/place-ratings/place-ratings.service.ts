@@ -6,14 +6,15 @@ export class PlaceRatingsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getSummary(kind: string, placeId: string): Promise<{ count: number; average: number }> {
-    const ratings = await this.prisma.placeRating.findMany({
+    const result = await this.prisma.placeRating.aggregate({
       where: { place_kind: kind, place_id: placeId },
+      _avg: { rating: true },
+      _count: true,
     });
-    const count = ratings.length;
-    const average = count > 0
-      ? ratings.reduce((sum, r) => sum + r.rating, 0) / count
-      : 0;
-    return { count, average: Math.round(average * 10) / 10 };
+    return {
+      count: result._count,
+      average: Math.round((result._avg.rating ?? 0) * 10) / 10,
+    };
   }
 
   async upsert(kind: string, placeId: string, userId: string, rating: number) {

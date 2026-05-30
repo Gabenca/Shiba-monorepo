@@ -26,6 +26,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @Post("refresh")
   async refresh(@Body("refresh_token") refreshToken: string) {
     return this.authService.refresh(refreshToken);
