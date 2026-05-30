@@ -3,7 +3,7 @@ const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
 let isRedirecting = false;
 let isRefreshing = false;
 let pendingRequests: Array<{
-  resolve: (value: unknown) => void;
+  resolve: () => void;
   reject: (reason: unknown) => void;
 }> = [];
 
@@ -77,7 +77,7 @@ async function handle401() {
     pendingRequests = [];
     isRefreshing = false;
     if (ok) {
-      queue.forEach(({ resolve }) => resolve(undefined));
+      queue.forEach(({ resolve }) => resolve());
     } else {
       const err = new Error("Unauthorized");
       queue.forEach(({ reject }) => reject(err));
