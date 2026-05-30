@@ -3,21 +3,9 @@ import { IsOptional, IsBoolean } from "class-validator";
 export class UpsertFirstAidDto {
   @IsOptional()
   @IsBoolean()
-  enterosgel?: boolean;
+  has_kit?: boolean;
 
   @IsOptional()
   @IsBoolean()
-  chlorhexidine?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  antihistamine?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  bandage?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  selfFixingPatch?: boolean;
+  knows_cpr?: boolean;
 }

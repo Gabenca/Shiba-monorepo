@@ -35,7 +35,7 @@ export class HealthController {
 
   @Put(":sibaId/vaccination")
   upsertVaccination(@Param("sibaId") sibaId: string, @Body() dto: UpsertVaccinationDto) {
-    return this.healthService.upsertVaccination(sibaId, dto as unknown as Record<string, string | undefined>);
+    return this.healthService.upsertVaccination(sibaId, dto);
   }
 
   @Get(":sibaId/treatments")
@@ -45,7 +45,7 @@ export class HealthController {
 
   @Put(":sibaId/treatments")
   upsertTreatments(@Param("sibaId") sibaId: string, @Body() dto: UpsertTreatmentDto) {
-    return this.healthService.upsertTreatments(sibaId, dto as unknown as Record<string, string | undefined>);
+    return this.healthService.upsertTreatments(sibaId, dto);
   }
 
   @Get(":sibaId/parasites")
@@ -55,7 +55,7 @@ export class HealthController {
 
   @Put(":sibaId/parasites")
   upsertParasites(@Param("sibaId") sibaId: string, @Body() dto: UpsertParasiteDto) {
-    return this.healthService.upsertParasites(sibaId, dto as unknown as Record<string, string | number | undefined>);
+    return this.healthService.upsertParasites(sibaId, dto);
   }
 
   @Get(":sibaId/first-aid")
@@ -65,7 +65,7 @@ export class HealthController {
 
   @Put(":sibaId/first-aid")
   upsertFirstAid(@Param("sibaId") sibaId: string, @Body() dto: UpsertFirstAidDto) {
-    return this.healthService.upsertFirstAid(sibaId, dto as unknown as Record<string, boolean | undefined>);
+    return this.healthService.upsertFirstAid(sibaId, dto);
   }
 
   @Get(":sibaId/medical-id")
@@ -75,6 +75,6 @@ export class HealthController {
 
   @Put(":sibaId/medical-id")
   upsertMedicalId(@Param("sibaId") sibaId: string, @Body() dto: UpsertMedicalIdDto) {
-    return this.healthService.upsertMedicalId(sibaId, dto as unknown as Record<string, string | string[] | undefined>);
+    return this.healthService.upsertMedicalId(sibaId, dto);
   }
 }

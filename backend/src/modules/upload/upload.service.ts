@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { join, extname } from "path";
-import { createWriteStream, existsSync, mkdirSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
+import { writeFile } from "fs/promises";
 import { v4 as uuidv4 } from "uuid";
 import sharp from "sharp";
 
@@ -51,9 +52,7 @@ export class UploadService {
         .resize({ width: maxEdge, height: maxEdge, fit: "inside", withoutEnlargement: true })
         .toFile(outputPath);
     } else {
-      const ws = createWriteStream(outputPath);
-      ws.write(file.buffer);
-      ws.end();
+      await writeFile(outputPath, file.buffer);
     }
 
     return { url: `/uploads/${subpath}/${filename}` };

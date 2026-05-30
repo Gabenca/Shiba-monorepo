@@ -1,12 +1,16 @@
-import { IsOptional, IsArray, IsString } from "class-validator";
+import { IsOptional, IsString, IsArray } from "class-validator";
 
 export class UpsertMedicalIdDto {
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  tags?: string[];
+  @IsString()
+  chip_number?: string;
 
   @IsOptional()
   @IsString()
-  note?: string;
+  blood_type?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allergies?: string[];
 }

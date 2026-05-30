@@ -3,17 +3,17 @@ import { IsOptional, IsString, IsNumber } from "class-validator";
 export class UpsertParasiteDto {
   @IsOptional()
   @IsString()
-  drugName?: string;
+  drug_name?: string;
 
   @IsOptional()
   @IsString()
-  customDrugName?: string;
+  custom_drug_name?: string;
 
   @IsOptional()
   @IsString()
-  takenAt?: string;
+  taken_at?: string;
 
   @IsOptional()
   @IsNumber()
-  cycleDays?: number;
+  cycle_days?: number;
 }

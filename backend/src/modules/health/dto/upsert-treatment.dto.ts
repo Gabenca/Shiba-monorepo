@@ -3,9 +3,9 @@ import { IsOptional, IsString } from "class-validator";
 export class UpsertTreatmentDto {
   @IsOptional()
   @IsString()
-  ticksLastTreatment?: string;
+  ticks_last_treatment?: string;
 
   @IsOptional()
   @IsString()
-  wormsLastTreatment?: string;
+  worms_last_treatment?: string;
 }

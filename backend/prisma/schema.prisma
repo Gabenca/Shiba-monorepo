@@ -318,12 +318,9 @@ model HealthParasite {
 }
 
 model HealthFirstAid {
-  siba_id            String  @id
-  enterosgel         Boolean @default(false)
-  chlorhexidine      Boolean @default(false)
-  antihistamine      Boolean @default(false)
-  bandage            Boolean @default(false)
-  self_fixing_patch  Boolean @default(false)
+  siba_id   String  @id
+  has_kit   Boolean @default(false)
+  knows_cpr Boolean @default(false)
 
   siba Siba @relation(fields: [siba_id], references: [id])
 
@@ -331,9 +328,10 @@ model HealthFirstAid {
 }
 
 model HealthMedicalId {
-  siba_id String   @id
-  tags    String[]
-  note    String?
+  siba_id     String   @id
+  chip_number String?
+  blood_type  String?
+  allergies   String[]
 
   siba Siba @relation(fields: [siba_id], references: [id])
 

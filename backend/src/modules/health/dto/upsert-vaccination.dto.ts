@@ -3,9 +3,9 @@ import { IsOptional, IsString } from "class-validator";
 export class UpsertVaccinationDto {
   @IsOptional()
   @IsString()
-  rabiesLastShot?: string;
+  rabies_last_shot?: string;
 
   @IsOptional()
   @IsString()
-  complexLastShot?: string;
+  complex_last_shot?: string;
 }
