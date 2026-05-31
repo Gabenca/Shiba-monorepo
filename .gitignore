@@ -23,6 +23,7 @@ build
 *.njsproj
 *.sln
 *.sw?
+.omo
 
 .env
 .env.*
