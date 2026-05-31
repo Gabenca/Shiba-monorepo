@@ -1,4 +1,4 @@
-import { api, setToken, setRefreshToken, getRefreshToken } from "./client";
+import { api, setToken, setRefreshToken, getRefreshToken, resetAuthInterceptors } from "./client";
 
 export interface AuthResponse {
   access_token: string;
@@ -77,4 +77,5 @@ export async function refreshAccessToken(): Promise<string> {
 export function logout() {
   setToken(null);
   setRefreshToken(null);
+  resetAuthInterceptors();
 }

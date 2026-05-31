@@ -90,11 +90,13 @@ export const NewsPage = () => {
   const [storyPublishBusy, setStoryPublishBusy] = useState(false);
   const storyFileInputRef = useRef<HTMLInputElement>(null);
   const feedSentinelRef = useRef<HTMLDivElement>(null);
-  const [prevAuthUserId, setPrevAuthUserId] = useState(authUserId);
-  if (prevAuthUserId !== authUserId) {
-    setPrevAuthUserId(authUserId);
-    setVisibleCount(NEWS_PAGE_SIZE);
-  }
+  const prevAuthUserIdRef = useRef(authUserId);
+  useEffect(() => {
+    if (prevAuthUserIdRef.current !== authUserId) {
+      prevAuthUserIdRef.current = authUserId;
+      setVisibleCount(NEWS_PAGE_SIZE);
+    }
+  }, [authUserId]);
 
   const userFeedQuery = useQuery({
     queryKey: authUserId ? profileQueryKeys.user(authUserId) : ["user", "guest"],

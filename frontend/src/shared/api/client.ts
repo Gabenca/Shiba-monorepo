@@ -25,6 +25,12 @@ function getRefreshToken(): string | null {
 
 export { getRefreshToken };
 
+export function resetAuthInterceptors() {
+  isRedirecting = false;
+  isRefreshing = false;
+  pendingRequests = [];
+}
+
 export function setToken(token: string | null) {
   if (token) {
     localStorage.setItem("shiba_token", token);

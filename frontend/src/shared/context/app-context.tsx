@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef, type Dispatch, type PropsWithChildren, type SetStateAction } from "react";
 import type { ShibaType, ShibaUser } from "../types";
 import { getMe, getAllSibas, getMySiba } from "../api";
+import { resetAuthInterceptors } from "../api/client";
 
 type AppContextType = {
   authUserId: string | null;
@@ -63,6 +64,7 @@ function AppProvider({ children }: PropsWithChildren) {
     } catch (err: unknown) {
       if (err instanceof Error && err.message === "Unauthorized") {
         localStorage.removeItem("shiba_token");
+        resetAuthInterceptors();
       }
       setAuthUserId(null);
       setUser(undefined);

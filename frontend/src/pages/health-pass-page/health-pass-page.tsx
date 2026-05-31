@@ -39,8 +39,7 @@ export const HealthPassPage = () => {
   const [aidLocal, setAidLocal] = useState(aid);
   useEffect(() => {
     setAidLocal(aid);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [health.aidQuery.data]);
+  }, [health.aidQuery.data, aid]);
   const tags = useMemo(() => health.medicalIdQuery.data?.tags ?? [], [health.medicalIdQuery.data]);
 
   const chartPath = useMemo(
