@@ -1,5 +1,5 @@
 import { Skeleton } from "@mui/material";
-import { IconCrown } from "../../../shared/icons/IconCrown";
+import { IconCrown } from "../../../shared/icons";
 import { Button } from "../../../shared/ui";
 import type { PlaceVisit } from "../place-types";
 import type { VisitorSummary } from "./place-detail.utils";

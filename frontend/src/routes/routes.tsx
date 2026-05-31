@@ -9,10 +9,10 @@ import { useContext, type FC } from "react";
 import { Header } from "../shared/header/header";
 import { AppContext } from "../shared/context/app-context";
 import { AuthPage, LeaderboardPage, LoginPage, MainPage, ProfilePage } from "../pages";
-import { NewsPage } from "../pages/news-page/news-page";
-import { KnowledgePage } from "../pages/knowledge-page/knowledge-page";
-import { HealthPassPage } from "../pages/health-pass-page/health-pass-page";
-import { ShibaAcademyPage } from "../pages/shiba-academy-page/shiba-academy-page";
+import { NewsPage } from "../pages";
+import { KnowledgePage } from "../pages";
+import { HealthPassPage } from "../pages";
+import { ShibaAcademyPage } from "../pages";
 import { ProtectedRoute } from "./protected-route";
 export const Routes: FC = () => {
   const { authUserId, isAuthLoading } = useContext(AppContext);

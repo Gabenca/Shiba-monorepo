@@ -3,7 +3,7 @@ import { getShibaRank } from "./shiba-academy.data";
 import {
   fetchAllCommunities,
   fetchUserCommunity,
-} from "../../shared/api/communities";
+} from "../../shared/api";
 import {
   fetchFollowersList,
   fetchFollowingsList,

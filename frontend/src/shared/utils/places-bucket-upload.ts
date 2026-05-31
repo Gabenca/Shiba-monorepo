@@ -1,4 +1,4 @@
-import { uploadImage } from "../api/upload";
+import { uploadImage } from "../api";
 
 export async function uploadImageFileLikePlaceForm(
   _authUserId: string | null | undefined,

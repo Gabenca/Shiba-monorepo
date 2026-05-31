@@ -4,9 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { PATH } from "../../shared/constants/path";
 import stls from "./login.module.sass";
 import { Button, Input, LayoutPage } from "../../shared/ui";
-import { login } from "../../shared/api/auth";
+import { login } from "../../shared/api";
 import { AppContext } from "../../shared/context/app-context";
-import { USER_LOCALSTORAGE } from "../../shared/constants/constants";
+import { USER_LOCALSTORAGE } from "../../shared/constants";
 import { useLocalStorage } from "../../shared/hooks/use-local-storage";
 import {
   IconCrown,

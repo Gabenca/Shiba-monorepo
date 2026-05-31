@@ -3,20 +3,22 @@ import cn from "classnames";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import { AppContext } from "../../shared/context/app-context";
+import { SibasContext } from "../../shared/context/sibas-context";
 import type { ShibaType, ShibaUser } from "../../shared/types";
-import { getUser } from "../../shared/api/users";
-import { getAcademyProgress } from "../../shared/api/academy";
-import { subscribe, getCounts, isFollowing } from "../../shared/api/friends";
+import { getUser } from "../../shared/api";
+import { getAcademyProgress } from "../../shared/api";
+import { subscribe, getCounts, isFollowing } from "../../shared/api";
 import stls from "../siba/siba.module.sass";
-import { PeopleListOverlay } from "../../shared/ui/people-list-overlay";
+import { PeopleListOverlay } from "../../shared/ui";
 import { IconCrown, IconPeople, IconTg, IconRight } from "../../shared/icons";
-import { IconVerification } from "../../shared/icons/IconVerification";
+import { IconVerification } from "../../shared/icons";
 import { fetchPublicKennelForBreederSiba } from "../../shared/api/breeder";
 import { Button, OpenableCommunityBadge } from "../../shared/ui";
 import Skeleton from "@mui/material/Skeleton";
 import { getShibaRank } from "../../pages/profile-page/shiba-academy.data";
 import { KennelSection } from "../../pages/profile-page/kennel-section";
 import { VisitStatsSummary } from "../../pages/profile-page/visit-stats-summary";
+import { resolveImageUrl } from "../../shared/utils/resolve-image-url";
 import {
   fetchFollowersList,
   fetchFollowingsList,
@@ -49,7 +51,8 @@ type SibaProps = {
 
 export const Siba = ({ id }: SibaProps) => {
   const isMobile = useMediaQuery("(max-width:600px)");
-  const { sibaIns, authUserId } = useContext(AppContext);
+  const { authUserId } = useContext(AppContext);
+  const { sibaIns } = useContext(SibasContext);
   const queryClient = useQueryClient();
 
   const siba = sibaIns.find((el: ShibaType) => el.id == id);
@@ -251,7 +254,7 @@ export const Siba = ({ id }: SibaProps) => {
             >
               <img
                 className={stls.avatarImage}
-                src={siba?.photos ?? `/${siba?.siba_icon}.png`}
+                src={resolveImageUrl(siba?.photos) ?? `/${siba?.siba_icon}.png`}
                 alt="Сиба"
               />
             </div>

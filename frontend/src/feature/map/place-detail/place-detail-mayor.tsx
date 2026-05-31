@@ -1,4 +1,4 @@
-import { IconCrown } from "../../../shared/icons/IconCrown";
+import { IconCrown } from "../../../shared/icons";
 import type { PlaceKind } from "../place-types";
 import type { PlaceVisit } from "../place-types";
 import { mayorPlaceSuffix } from "./place-detail.utils";

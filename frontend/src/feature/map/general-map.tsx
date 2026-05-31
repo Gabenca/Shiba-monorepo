@@ -1,13 +1,17 @@
-import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapDefaultMarker, YMapZoomControl, YMapListener } from "ymap3-components";
+import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapZoomControl, YMapListener, YMapCustomClusterer, YMapMarker } from "ymap3-components";
 import type { YMap as YMapType, LngLat } from "@yandex/ymaps3-types";
+import type { Feature } from "@yandex/ymaps3-types/packages/clusterer";
 import {
   useContext,
-  useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
 } from "react";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
+import { SibasContext } from "../../shared/context/sibas-context";
+import { dialogPaperSx, swipeableDrawerPaperSx } from "../../shared/constants/drawer-styles";
 import stls from "./map.module.sass";
 import { useLocation } from "react-router-dom";
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
@@ -54,17 +58,28 @@ const statusColorMap: Record<string, string> = {
 };
 
 export const GeneralMap = () => {
-  const { sibaIns, mySiba, setMySiba, authUserId, user } =
-    useContext(AppContext);
+  const { authUserId, user } = useContext(AppContext);
+  const { mySiba, setMySiba } = useContext(MySibaContext);
+  const { sibaIns } = useContext(SibasContext);
   const mapRef = useRef<YMapType | null>(null);
   const verifyFileInputRef = useRef<HTMLInputElement | null>(null);
   const [clusterItems, setClusterItems] = useState<ClusterItem[] | null>(null);
   const location = useLocation();
 
-  const [coordinates, setCoordinates] = useState([55.75, 37.57]); // Начальные координаты
+  const [coordinates, setCoordinates] = useState<[number, number]>(() => {
+    if (mySiba?.coordinates) {
+      const n = normalizeCoords(mySiba.coordinates);
+      if (n) return n;
+    }
+    return [55.75, 37.57];
+  });
   const [isShowAccept, setIsShowAccept] = useState(true);
-  const [isOpenSiba, setIsOpenSiba] = useState(false);
-  const [selectedSibaId, setSelectedSibaId] = useState<string | null>(null);
+  const [isOpenSiba, setIsOpenSiba] = useState(() => {
+    return Boolean(new URLSearchParams(location.search).get("siba"));
+  });
+  const [selectedSibaId, setSelectedSibaId] = useState<string | null>(() => {
+    return new URLSearchParams(location.search).get("siba") ?? null;
+  });
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [isVerifyLoading, setIsVerifyLoading] = useState(false);
   const [isMapLoading, setIsMapLoading] = useState(true);
@@ -73,7 +88,9 @@ export const GeneralMap = () => {
   const [isPlaceFormOpen, setIsPlaceFormOpen] = useState<
     null | "cafe" | "park" | "groomer"
   >(null);
-  const [isPlacePickerOpen, setIsPlacePickerOpen] = useState(false);
+  const [isPlacePickerOpen, setIsPlacePickerOpen] = useState(() => {
+    return new URLSearchParams(location.search).get("add") === "1";
+  });
   const [isHazardPickerOpen, setIsHazardPickerOpen] = useState(false);
   const [selectedPlace, setSelectedPlace] = useState<{
     kind: "cafe" | "park" | "groomer";
@@ -85,29 +102,6 @@ export const GeneralMap = () => {
   const [pendingHazardCoords, setPendingHazardCoords] = useState<
     [number, number] | null
   >(null);
-
-  useEffect(() => {
-    if (mySiba?.coordinates) {
-      const normalized = normalizeCoords(mySiba.coordinates);
-      if (normalized) setCoordinates(normalized);
-    }
-  }, [mySiba?.coordinates]);
-
-  useEffect(() => {
-    const search = new URLSearchParams(location.search);
-    const sibaId = search.get("siba");
-    if (!sibaId) return;
-    setSelectedSibaId(sibaId);
-    setIsOpenSiba(true);
-  }, [location.search]);
-
-  useEffect(() => {
-    const search = new URLSearchParams(location.search);
-    const add = search.get("add");
-    if (add === "1") {
-      setIsPlacePickerOpen(true);
-    }
-  }, [location.search]);
 
   // Disabled pulsing to avoid re-render flicker on the map
   const cafesQuery = useQuery({
@@ -125,6 +119,135 @@ export const GeneralMap = () => {
     queryFn: () => fetchPlaces("groomer"),
     enabled: isVerified,
   });
+
+  const cafeById = useMemo(
+    () => new Map((cafesQuery.data ?? []).map((p) => [p.id, p])),
+    [cafesQuery.data],
+  );
+  const parkById = useMemo(
+    () => new Map((parksQuery.data ?? []).map((p) => [p.id, p])),
+    [parksQuery.data],
+  );
+  const groomerById = useMemo(
+    () => new Map((groomersQuery.data ?? []).map((p) => [p.id, p])),
+    [groomersQuery.data],
+  );
+
+  const features = useMemo(() => {
+    const result: Array<{
+      type: "Feature";
+      id: string;
+      geometry: { type: "Point"; coordinates: [number, number] };
+      properties: Record<string, unknown>;
+    }> = [];
+
+    for (const el of sibaIns) {
+      if (!el.coordinates) continue;
+      if (!(el.photos || el.is_verified)) continue;
+      const normalized = normalizeCoords(el.coordinates);
+      if (!normalized) continue;
+      const status = getSibaStatus(el);
+      const isBreederMarker = el.account_type === "breeder";
+      const displayCoords = jitterCoords(normalized, el.siba_user_id ?? el.id);
+      const hintLabel = status
+        ? SHIBA_STATUSES.find((x) => x.id === status)?.label
+        : undefined;
+      const color = isBreederMarker
+        ? "#9C27B0"
+        : statusColorMap[status || ""] || "#E53935";
+
+      result.push({
+        type: "Feature",
+        id: `siba-${el.id}`,
+        geometry: {
+          type: "Point",
+          coordinates: [displayCoords[1], displayCoords[0]],
+        },
+        properties: {
+          item_type: "siba",
+          siba_id: el.id,
+          color,
+          title: hintLabel,
+        },
+      });
+    }
+
+    const addPlaces = (
+      places: Place[],
+      kind: "cafe" | "park" | "groomer",
+    ) => {
+      for (const p of places) {
+        const norm = normalizeCoords(p.coordinates);
+        if (!norm) continue;
+        result.push({
+          type: "Feature",
+          id: `${kind}-${p.id}`,
+          geometry: { type: "Point", coordinates: [norm[1], norm[0]] },
+          properties: {
+            item_type: "place",
+            place_id: p.id,
+            place_kind: kind,
+            color: placeColorByKind[kind],
+            title: p.name,
+          },
+        });
+      }
+    };
+
+    addPlaces(cafesQuery.data ?? [], "cafe");
+    addPlaces(parksQuery.data ?? [], "park");
+    addPlaces(groomersQuery.data ?? [], "groomer");
+
+    return result;
+  }, [sibaIns, cafesQuery.data, parksQuery.data, groomersQuery.data]);
+
+  const handleMarkerClick = (feature: {
+    properties?: Record<string, unknown>;
+  }) => {
+    const props = feature.properties;
+    if (!props) return;
+    const itemType = props.item_type as string | undefined;
+    if (itemType === "siba") {
+      const sibaId = props.siba_id as string | undefined;
+      if (sibaId) {
+        setIsOpenSiba(true);
+        setSelectedSibaId(sibaId);
+      }
+    } else if (itemType === "place") {
+      const kind = props.place_kind as "cafe" | "park" | "groomer" | undefined;
+      const placeId = props.place_id as string | undefined;
+      if (!kind || !placeId) return;
+      const place =
+        kind === "cafe"
+          ? cafeById.get(placeId)
+          : kind === "park"
+            ? parkById.get(placeId)
+            : groomerById.get(placeId);
+      if (place) {
+        setSelectedPlace({ kind, place });
+      }
+    }
+  };
+
+  const handleClusterClick = (clusterFeatures: {
+    properties?: Record<string, unknown>;
+  }[]) => {
+    const items: ClusterItem[] = [];
+    for (const f of clusterFeatures) {
+      const p = f.properties;
+      if (!p) continue;
+      const itemType = p.item_type as string | undefined;
+      if (itemType === "siba") {
+        const id = p.siba_id as string | undefined;
+        if (id) items.push({ type: "siba", id });
+      } else if (itemType === "place") {
+        const kind = p.place_kind as "cafe" | "park" | "groomer" | undefined;
+        const id = p.place_id as string | undefined;
+        if (kind && id) items.push({ type: "place", kind, id });
+      }
+    }
+    setClusterItems(items);
+  };
 
   const handleVerifyClick = () => {
     setVerifyError(null);
@@ -196,74 +319,61 @@ export const GeneralMap = () => {
                 />
               {isVerified && (
                 <>
-                  {sibaIns
-                    .filter((el) => {
-                      if (!el.coordinates) return false;
-                      return !!(el.photos || el.is_verified);
-                    })
-                    .map((el) => {
-                      const normalized = normalizeCoords(el.coordinates);
-                      if (!normalized) return null;
-                      const status = getSibaStatus(el);
-                      const isBreederMarker = el.account_type === "breeder";
-                      const displayCoords = jitterCoords(normalized, el.siba_user_id ?? el.id);
-                      const hintLabel = status
-                        ? SHIBA_STATUSES.find((x) => x.id === status)?.label
-                        : undefined;
-                      const color = isBreederMarker ? "#9C27B0" : (statusColorMap[status || ""] || "#E53935");
-
+                  <YMapCustomClusterer
+                    gridSize={64}
+                    features={features}
+                    marker={(feature: Feature) => {
+                      const props = feature.properties;
+                      const color =
+                        (props?.color as string | undefined) || "#E53935";
+                      const title = props?.title as string | undefined;
                       return (
-                        <YMapDefaultMarker
-                          key={el.id}
-                          coordinates={[displayCoords[1], displayCoords[0]]}
-                          title={hintLabel}
-                          color={color}
-                          onClick={() => {
-                            setIsOpenSiba(true);
-                            setSelectedSibaId(el.id);
-                          }}
-                        />
+                        <YMapMarker
+                          coordinates={feature.geometry.coordinates}
+                          onClick={() => handleMarkerClick(feature)}
+                        >
+                          <div
+                            style={{
+                              width: 16,
+                              height: 16,
+                              borderRadius: "50%",
+                              backgroundColor: color,
+                              border: "2px solid white",
+                              boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
+                              cursor: "pointer",
+                            }}
+                            title={title}
+                          />
+                        </YMapMarker>
                       );
-                    })}
-                  {(cafesQuery.data ?? []).map((p) => {
-                    const norm = normalizeCoords(p.coordinates);
-                    if (!norm) return null;
-                    return (
-                      <YMapDefaultMarker
-                        key={`cafe-${p.id}`}
-                        coordinates={[norm[1], norm[0]]}
-                        title={p.name}
-                        color={placeColorByKind.cafe}
-                        onClick={() => setSelectedPlace({ kind: "cafe", place: p })}
-                      />
-                    );
-                  })}
-                  {(parksQuery.data ?? []).map((p) => {
-                    const norm = normalizeCoords(p.coordinates);
-                    if (!norm) return null;
-                    return (
-                      <YMapDefaultMarker
-                        key={`park-${p.id}`}
-                        coordinates={[norm[1], norm[0]]}
-                        title={p.name}
-                        color={placeColorByKind.park}
-                        onClick={() => setSelectedPlace({ kind: "park", place: p })}
-                      />
-                    );
-                  })}
-                  {(groomersQuery.data ?? []).map((p) => {
-                    const norm = normalizeCoords(p.coordinates);
-                    if (!norm) return null;
-                    return (
-                      <YMapDefaultMarker
-                        key={`groomer-${p.id}`}
-                        coordinates={[norm[1], norm[0]]}
-                        title={p.name}
-                        color={placeColorByKind.groomer}
-                        onClick={() => setSelectedPlace({ kind: "groomer", place: p })}
-                      />
-                    );
-                  })}
+                    }}
+                    cluster={(coordinates: LngLat, clusterFeatures: Feature[]) => (
+                      <YMapMarker
+                        coordinates={coordinates}
+                        onClick={() => handleClusterClick(clusterFeatures)}
+                      >
+                        <div
+                          style={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: "50%",
+                            backgroundColor: "#E95B47",
+                            color: "white",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: 12,
+                            fontWeight: 700,
+                            border: "2px solid white",
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {clusterFeatures.length}
+                        </div>
+                      </YMapMarker>
+                    )}
+                  />
                   <HazardsFeature
                     addingKind={addingHazardKind}
                     setAddingKind={setAddingHazardKind}
@@ -336,11 +446,7 @@ export const GeneralMap = () => {
           slotProps={{
             paper: {
               sx: {
-                height: "auto",
-                maxHeight: "85vh",
-                borderTopLeftRadius: 16,
-                borderTopRightRadius: 16,
-                padding: "12px",
+                ...swipeableDrawerPaperSx,
                 background: "#FFFCF5",
                 boxShadow: "none",
                 border: "none",
@@ -364,8 +470,7 @@ export const GeneralMap = () => {
           slotProps={{
             paper: {
               sx: {
-                borderRadius: 2,
-                padding: "12px",
+                ...dialogPaperSx,
               },
             },
           }}
@@ -384,11 +489,8 @@ export const GeneralMap = () => {
         slotProps={{
           paper: {
             sx: {
-              height: "auto",
-              maxHeight: "85vh",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              p: 2,
+              ...swipeableDrawerPaperSx,
+              padding: "16px",
               background: "#FFFCF5",
               boxShadow: "none",
               border: "none",
@@ -412,11 +514,8 @@ export const GeneralMap = () => {
         slotProps={{
           paper: {
             sx: {
-              height: "auto",
-              maxHeight: "85vh",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              p: 2,
+              ...swipeableDrawerPaperSx,
+              padding: "16px",
               background: "#FFFCF5",
               boxShadow: "none",
               border: "none",
@@ -476,13 +575,7 @@ export const GeneralMap = () => {
         slotProps={{
           paper: {
             sx: {
-              height: "auto",
-              maxHeight: "85vh",
-              overflowY: "auto",
-              overscrollBehavior: "contain",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              padding: "12px",
+              ...swipeableDrawerPaperSx,
               background: "#FFFCF5",
               boxShadow: "none",
               border: "none",
@@ -506,13 +599,7 @@ export const GeneralMap = () => {
         slotProps={{
           paper: {
             sx: {
-              height: "auto",
-              maxHeight: "85vh",
-              overflowY: "auto",
-              overscrollBehavior: "contain",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              padding: "12px",
+              ...swipeableDrawerPaperSx,
               background: "#FFFCF5",
               boxShadow: "none",
               border: "none",

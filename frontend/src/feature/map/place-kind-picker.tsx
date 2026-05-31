@@ -1,6 +1,6 @@
-import { IconCafe } from "../../shared/icons/IconCafe";
-import { IconPark } from "../../shared/icons/IconPark";
-import { IconGroomer } from "../../shared/icons/IconGroomer";
+import { IconCafe } from "../../shared/icons";
+import { IconPark } from "../../shared/icons";
+import { IconGroomer } from "../../shared/icons";
 import stls from "./map.module.sass";
 
 type Props = {

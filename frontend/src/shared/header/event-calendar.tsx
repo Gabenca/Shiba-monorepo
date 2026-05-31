@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
-import { Siba } from "../../feature/siba/siba";
+import { Siba } from "../../feature";
+import { resolveImageUrl } from "../utils/resolve-image-url";
 import stls from "./event-calendar.module.sass";
 import { getEventsByMonth, getEventParticipants, createEvent, joinEvent, leaveEvent } from "../api";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -324,7 +325,7 @@ export const EventCalendar = ({ open, onClose, authUserId }: EventCalendarProps)
           >
             <img
               className={stls.participantAvatar}
-              src={s.photos ?? `/${s.siba_icon}.png`}
+              src={resolveImageUrl(s.photos) ?? `/${s.siba_icon}.png`}
               alt={s.siba_name}
             />
             <div className={stls.participantMeta}>

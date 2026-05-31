@@ -2,8 +2,10 @@ import { useContext, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircularProgress, Skeleton } from "@mui/material";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
+import { SibasContext } from "../../shared/context/sibas-context";
 import { GeneralMap } from "../../feature";
-import { BreederMapGate } from "../../feature/map/breeder-map-gate";
+import { BreederMapGate } from "../../feature";
 import { fetchKennelForBreederProfile } from "../../shared/api/breeder";
 import {
   fetchAllSibas,
@@ -14,8 +16,9 @@ import {
 
 export const MainPage = () => {
   const queryClient = useQueryClient();
-  const { authUserId, isAuthLoading, setUser, setSibaIns, setMySiba } =
-    useContext(AppContext);
+  const { authUserId, isAuthLoading, setUser } = useContext(AppContext);
+  const { setMySiba } = useContext(MySibaContext);
+  const { setSibaIns } = useContext(SibasContext);
 
   const userQuery = useQuery({
     queryKey: authUserId ? profileQueryKeys.user(authUserId) : ["user", "guest"],

@@ -3,8 +3,8 @@ import { LinearProgress } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Input } from "../../shared/ui";
-import { getVaccination, updateVaccination, getParasites, updateParasites } from "../../shared/api/health";
-import type { Vaccination, Parasite } from "../../shared/api/health";
+import { getVaccination, updateVaccination, getParasites, updateParasites } from "../../shared/api";
+import type { Vaccination, Parasite } from "../../shared/api";
 import {
   IconEdit,
   IconParasite,

@@ -33,16 +33,14 @@ export interface Parasite {
 }
 
 export interface FirstAid {
-  enterosgel: boolean;
-  chlorhexidine: boolean;
-  antihistamine: boolean;
-  bandage: boolean;
-  self_fixing_patch: boolean;
+  has_kit: boolean;
+  knows_cpr: boolean;
 }
 
 export interface MedicalId {
-  tags: string[];
-  note: string | null;
+  chip_number: string | null;
+  blood_type: string | null;
+  allergies: string[];
 }
 
 export async function getAllHealth(sibaId: string): Promise<HealthData> {

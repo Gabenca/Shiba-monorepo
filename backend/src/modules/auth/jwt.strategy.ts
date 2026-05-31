@@ -19,6 +19,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!secret) {
       throw new Error("JWT_SECRET is not configured");
     }
+    if (secret.length < 32) {
+      throw new Error("JWT_SECRET must be at least 32 characters");
+    }
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -27,7 +30,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.prisma.user.findUnique({ where: { user_id: payload.sub } });
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: payload.sub },
+      omit: { password_hash: true },
+    });
     if (!user) {
       throw new UnauthorizedException();
     }

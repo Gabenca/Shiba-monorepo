@@ -1,13 +1,13 @@
 import type { ChangeEvent, Dispatch, SetStateAction } from "react";
-import { api } from "../../shared/api/client";
-import { getUser, updateMe, deleteMe } from "../../shared/api/users";
-import { getMySiba, getAllSibas, updateSiba } from "../../shared/api/sibas";
-import { getFollowers, getFollowings, getCounts } from "../../shared/api/friends";
-import { getAcademyProgress } from "../../shared/api/academy";
-import { updateKennel } from "../../shared/api/kennels";
-import { getVaccination, getTreatments } from "../../shared/api/health";
-import { uploadImage } from "../../shared/api/upload";
-import { logout } from "../../shared/api/auth";
+import { api } from "../../shared/api";
+import { getUser, updateMe, deleteMe } from "../../shared/api";
+import { getMySiba, getAllSibas, updateSiba } from "../../shared/api";
+import { getFollowers, getFollowings, getCounts } from "../../shared/api";
+import { getAcademyProgress } from "../../shared/api";
+import { updateKennel } from "../../shared/api";
+import { getVaccination, getTreatments } from "../../shared/api";
+import { uploadImage } from "../../shared/api";
+import { logout } from "../../shared/api";
 import { PATH } from "../../shared/constants/path";
 import type { BreederKennelRow } from "../../shared/api/breeder";
 import type { SibaStatus, ShibaType, ShibaUser } from "../../shared/types";
@@ -422,7 +422,7 @@ export const uploadCommunityAvatar = async (
     return url;
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Неизвестная ошибка";
-    throw new Error(`Не удалось загрузить фото сообщества: ${msg}`);
+    throw new Error(`Не удалось загрузить фото сообщества: ${msg}`, { cause: e });
   }
 };
 

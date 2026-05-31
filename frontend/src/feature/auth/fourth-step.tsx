@@ -2,11 +2,11 @@ import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeatur
 import type { YMap as YMapType } from "@yandex/ymaps3-types";
 import type { LngLat } from "@yandex/ymaps3-types";
 import { useRef, useState, useContext, useCallback, type FC, type FormEvent } from "react";
-import { IconPawButton } from "../../shared/icons/IconPawButton";
+import { IconPawButton } from "../../shared/icons";
 import stls from "./auth.module.sass";
 import { Button, IconButton } from "../../shared/ui";
-import { register } from "../../shared/api/auth";
-import { api } from "../../shared/api/client";
+import { register } from "../../shared/api";
+import { api } from "../../shared/api";
 import { useNavigate } from "react-router-dom";
 import { PATH } from "../../shared/constants/path";
 import { IconMap } from "../../shared/icons/IconMap";

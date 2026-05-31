@@ -1,8 +1,8 @@
 import { formatFeedTimeAgo } from "../../shared/header/news-panel/news-panel.utils";
-import { UserBadge } from "../../shared/ui/user-badge";
-import { IconPaw } from "../../shared/icons/IconPaw";
-import { IconHouse } from "../../shared/icons/IconHouse";
-import { IconGraduationCap } from "../../shared/icons/IconGraduationCap";
+import { UserBadge } from "../../shared/ui";
+import { IconPaw } from "../../shared/icons";
+import { IconHouse } from "../../shared/icons";
+import { IconGraduationCap } from "../../shared/icons";
 import type { Place, PlaceKind } from "../../feature/map/place-types";
 import {
   placeIconHrefByKind,

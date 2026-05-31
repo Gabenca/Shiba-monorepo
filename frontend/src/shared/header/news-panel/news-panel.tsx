@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { Siba } from "../../../feature/siba/siba";
+import { Siba } from "../../../feature";
 import { PlaceDetail } from "../../../feature/map/place-detail";
 import type { Place, PlaceKind } from "../../../feature/map/place-types";
 import type { FeedItem, NewsPanelProps } from "./news-panel.types";
@@ -11,7 +11,7 @@ import {
   placeIconHrefByKind,
   placeMarkerAccentByKind,
 } from "../../../feature/map/general-map.utils";
-import { IconGraduationCap } from "../../../shared/icons/IconGraduationCap";
+import { IconGraduationCap } from "../../icons";
 
 const COMMAND_ICON_BG = "#5E7C8C";
 const COMMAND_ICON_FG = "#FFFCF5";

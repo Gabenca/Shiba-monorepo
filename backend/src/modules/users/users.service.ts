@@ -7,14 +7,21 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getUser(id: string) {
-    const user = await this.prisma.user.findUnique({ where: { user_id: id } });
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: id },
+      omit: { password_hash: true },
+    });
     if (!user) throw new NotFoundException("User not found");
     return user;
   }
 
   async updateUser(id: string, dto: UpdateUserDto) {
-    const user = await this.getUser(id);
-    return this.prisma.user.update({ where: { user_id: id }, data: dto });
+    await this.getUser(id);
+    return this.prisma.user.update({
+      where: { user_id: id },
+      data: dto,
+      omit: { password_hash: true },
+    });
   }
 
   async deleteUser(id: string): Promise<void> {

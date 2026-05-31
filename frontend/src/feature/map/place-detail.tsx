@@ -12,6 +12,7 @@ import type { Place, PlaceKind } from "./place-types";
 import { useMediaQuery } from "@mui/material";
 import stls from "./place-sheet.module.sass";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
 import { PlaceDetailAbout } from "./place-detail/place-detail-about";
 import { PlaceDetailHero } from "./place-detail/place-detail-hero";
 import { PlaceDetailMayor } from "./place-detail/place-detail-mayor";
@@ -32,7 +33,8 @@ type PlaceDetailProps = {
 };
 
 export const PlaceDetail = ({ kind, place }: PlaceDetailProps) => {
-  const { authUserId, mySiba, setMySiba, user } = useContext(AppContext);
+  const { authUserId, user } = useContext(AppContext);
+  const { mySiba, setMySiba } = useContext(MySibaContext);
   const isBreederAccount =
     user?.account_type === "breeder" || mySiba?.account_type === "breeder";
   const queryClient = useQueryClient();

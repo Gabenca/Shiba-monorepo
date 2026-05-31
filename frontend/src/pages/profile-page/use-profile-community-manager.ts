@@ -1,11 +1,11 @@
-import { useEffect, useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
+import { useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
 import {
   assignUserToCommunity,
   clearUserCommunity,
   deleteCommunity,
   saveUserCommunity,
   updateCommunity,
-} from "../../shared/api/communities";
+} from "../../shared/api";
 import type { Community, ShibaType, ShibaUser } from "../../shared/types";
 import {
   getProfileActionErrorMessage,
@@ -33,32 +33,18 @@ export const useProfileCommunityManager = ({
   setUser,
   setMySiba,
 }: UseProfileCommunityManagerParams) => {
-  const [community, setCommunity] = useState<Community | null>(null);
-  const [communityTitleDraft, setCommunityTitleDraft] = useState("");
-  const [communityLinkDraft, setCommunityLinkDraft] = useState("");
-  const [communitySearchDraft, setCommunitySearchDraft] = useState("");
-  const [communityAvatarDraft, setCommunityAvatarDraft] = useState("");
+  const [community, setCommunity] = useState<Community | null>(() => communityFromQuery ?? null);
+  const [communityTitleDraft, setCommunityTitleDraft] = useState(() => communityFromQuery?.title ?? "");
+  const [communityLinkDraft, setCommunityLinkDraft] = useState(() => communityFromQuery?.tg_link ?? "");
+  const [communitySearchDraft, setCommunitySearchDraft] = useState(() => communityFromQuery?.title ?? "");
+  const [communityAvatarDraft, setCommunityAvatarDraft] = useState(() => communityFromQuery?.avatar_url ?? "");
   const [communityAvatarFile, setCommunityAvatarFile] = useState<File | null>(null);
   const [communityAvatarPreviewUrl, setCommunityAvatarPreviewUrl] = useState<string | null>(null);
   const [isSavingCommunity, setIsSavingCommunity] = useState(false);
-  const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(null);
+  const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(() => communityFromQuery?.id ?? null);
   const [isCreatingCommunity, setIsCreatingCommunity] = useState(false);
   const [isEditingCommunity, setIsEditingCommunity] = useState(false);
   const [isCommunityManagerOpen, setIsCommunityManagerOpen] = useState(false);
-
-  useEffect(() => {
-    setCommunity(communityFromQuery ?? null);
-    setCommunityTitleDraft(communityFromQuery?.title ?? "");
-    setCommunityLinkDraft(communityFromQuery?.tg_link ?? "");
-    setCommunitySearchDraft(communityFromQuery?.title ?? "");
-    setCommunityAvatarDraft(communityFromQuery?.avatar_url ?? "");
-    setCommunityAvatarPreviewUrl(null);
-    setCommunityAvatarFile(null);
-    setSelectedCommunityId(communityFromQuery?.id ?? null);
-    setIsCreatingCommunity(false);
-    setIsEditingCommunity(false);
-    setIsCommunityManagerOpen(false);
-  }, [communityFromQuery]);
 
   const syncCommunityToLocalState = (nextCommunity: Community | null) => {
     setCommunity(nextCommunity);

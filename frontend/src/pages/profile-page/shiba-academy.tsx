@@ -3,8 +3,8 @@ import { Drawer } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../shared/ui";
-import { getAcademyProgress, updateAcademyProgress } from "../../shared/api/academy";
-import type { AcademyProgress } from "../../shared/api/academy";
+import { getAcademyProgress, updateAcademyProgress } from "../../shared/api";
+import type { AcademyProgress } from "../../shared/api";
 import stls from "./shiba-academy.module.sass";
 import {
   getShibaRank,

@@ -4,6 +4,7 @@ import type { LngLat } from "@yandex/ymaps3-types";
 import { Button, Input } from "../ui";
 import { OpenableCommunityBadge } from "../ui";
 import { IconCalendar, IconPawButton } from "../icons";
+import { resolveImageUrl } from "../utils/resolve-image-url";
 import stls from "./event-calendar.module.sass";
 import type {
   EventRow,
@@ -111,7 +112,7 @@ export const EventCalendarActions = ({
               <div className={stls.eventTop}>
                 <img
                   className={stls.avatar}
-                  src={organizer?.photos ?? `/${organizer?.siba_icon ?? "default"}.png`}
+                  src={resolveImageUrl(organizer?.photos) ?? `/${organizer?.siba_icon ?? "default"}.png`}
                   alt={organizer?.siba_name ?? "Организатор"}
                 />
                 <div>
@@ -159,7 +160,7 @@ export const EventCalendarActions = ({
                         <img
                           key={`${e.id}-${s.siba_user_id}`}
                           className={stls.stackAvatar}
-                          src={s.photos ?? `/${s.siba_icon}.png`}
+                          src={resolveImageUrl(s.photos) ?? `/${s.siba_icon}.png`}
                           alt={s.siba_name}
                         />
                       ))

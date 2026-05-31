@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { IconRight } from "../../shared/icons/IconRight";
+import { IconRight } from "../../shared/icons";
 import stls from "./tour.module.sass";
 import { Button, IconButton } from "../../shared/ui";
 

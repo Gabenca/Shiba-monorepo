@@ -31,12 +31,4 @@ export type SibaMini = {
   community_tg_link?: string | null;
 };
 
-export type CalendarMapProjection = {
-  fromGlobalPixels: (px: [number, number], z: number) => [number, number];
-};
 
-export type CalendarMapActionTickEvent = {
-  get: (key: "target" | "tick") =>
-    | { options: { get: () => CalendarMapProjection } }
-    | { globalPixelCenter: [number, number]; zoom: number };
-};

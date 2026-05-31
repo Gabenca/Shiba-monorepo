@@ -8,6 +8,8 @@ import {
   type ChangeEvent,
 } from "react";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
+import { SibasContext } from "../../shared/context/sibas-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchNewsFeed } from "../../shared/header/news-panel/news-panel.utils";
 import type { FeedItem } from "../../shared/header/news-panel/news-panel.types";
@@ -22,7 +24,7 @@ import {
   profileQueryKeys,
 } from "../profile-page/profile.utils";
 import { publishExpertPost } from "../../shared/api/breeder";
-import { like, unlike, getManyLikes } from "../../shared/api/likes";
+import { like, unlike, getManyLikes } from "../../shared/api";
 import { useNavigate } from "react-router-dom";
 import { PATH } from "../../shared/constants/path";
 import type { ShibaType } from "../../shared/types";
@@ -49,7 +51,7 @@ import {
   fetchStoryRingsForNews,
   insertSibaPublication,
 } from "../../shared/api/siba-publications";
-import { uploadImage } from "../../shared/api/upload";
+import { uploadImage } from "../../shared/api";
 import { NewsStoriesStrip } from "./news-stories-strip";
 import { NewsStoryViewer } from "./news-story-viewer";
 import { NewsLeaderboardCta } from "./news-leaderboard-cta";
@@ -63,7 +65,9 @@ import { NewsSibaDetailSheet } from "./news-siba-detail-sheet";
 import { NewsPlaceDetailSheet } from "./news-place-detail-sheet";
 
 export const NewsPage = () => {
-  const { authUserId, mySiba, setSibaIns } = useContext(AppContext);
+  const { authUserId } = useContext(AppContext);
+  const { mySiba } = useContext(MySibaContext);
+  const { setSibaIns } = useContext(SibasContext);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -75,6 +79,19 @@ export const NewsPage = () => {
   const [feedGroupSheet, setFeedGroupSheet] =
     useState<NewsFeedGroupSheetState | null>(null);
   const [newsToast, setNewsToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const showToast = useCallback((msg: string) => {
+    setNewsToast(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setNewsToast(null), NEWS_TOAST_MS);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const [expertDraft, setExpertDraft] = useState("");
   const [expertErr, setExpertErr] = useState<string | null>(null);
   const [expertPosting, setExpertPosting] = useState(false);
@@ -219,8 +236,7 @@ export const NewsPage = () => {
       }
     },
     onSuccess: (_data, _vars, ctx) => {
-      setNewsToast(ctx?.wasLiked ? "Лайк убран." : "Добавили лайк.");
-      window.setTimeout(() => setNewsToast(null), NEWS_TOAST_MS);
+      showToast(ctx?.wasLiked ? "Лайк убран." : "Добавили лайк.");
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ["news-likes"] });
@@ -238,10 +254,6 @@ export const NewsPage = () => {
     queryFn: () => fetchSibasWhoLikedNewsItems(likesOpenItemIds ?? []),
   });
   const likesList = likesListQuery.data ?? [];
-
-  useEffect(() => {
-    if (!storyViewer) setStoryPublicationLikesOpenId(null);
-  }, [storyViewer]);
 
   const storyPubLikesListQuery = useQuery({
     queryKey: [
@@ -286,8 +298,7 @@ export const NewsPage = () => {
     e.target.value = "";
     if (!file || !authUserId || !mySibaForStories?.id) return;
     if (addStoryDisabledByLimit) {
-      setNewsToast("За сутки уже 5 сторис — новый можно завтра.");
-      window.setTimeout(() => setNewsToast(null), NEWS_TOAST_MS);
+      showToast("За сутки уже 5 сторис — новый можно завтра.");
       return;
     }
     setStoryPublishBusy(true);
@@ -301,13 +312,11 @@ export const NewsPage = () => {
       await queryClient.invalidateQueries({
         queryKey: ["siba-publications-24h-for-limit", mySibaForStories.id],
       });
-      setNewsToast("Сторис опубликован.");
-      window.setTimeout(() => setNewsToast(null), NEWS_TOAST_MS);
+      showToast("Сторис опубликован.");
     } catch (err) {
-      setNewsToast(
+      showToast(
         err instanceof Error ? err.message : "Не удалось опубликовать сторис.",
       );
-      window.setTimeout(() => setNewsToast(null), NEWS_TOAST_MS);
     } finally {
       setStoryPublishBusy(false);
     }
@@ -355,8 +364,7 @@ export const NewsPage = () => {
                   await queryClient.invalidateQueries({
                     queryKey: ["news-feed"],
                   });
-                  setNewsToast("Пост опубликован.");
-                  window.setTimeout(() => setNewsToast(null), NEWS_TOAST_MS);
+                  showToast("Пост опубликован.");
                 } catch (e: unknown) {
                   setExpertPosting(false);
                   setExpertErr(e instanceof Error ? e.message : "Ошибка публикации");
@@ -477,8 +485,12 @@ export const NewsPage = () => {
             storyViewer &&
             mySibaForStories?.id === storyViewer.sibaId,
         )}
-        onClose={() => setStoryViewer(null)}
+        onClose={() => {
+          setStoryPublicationLikesOpenId(null);
+          setStoryViewer(null);
+        }}
         onOpenSiba={(id) => {
+          setStoryPublicationLikesOpenId(null);
           setStoryViewer(null);
           setSelectedSibaId(id);
         }}

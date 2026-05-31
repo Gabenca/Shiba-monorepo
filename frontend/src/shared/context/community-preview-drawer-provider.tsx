@@ -7,7 +7,7 @@ import {
 } from "react";
 import { SwipeableDrawer, Dialog, useMediaQuery } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { assignUserToCommunity } from "../api/communities";
+import { assignUserToCommunity } from "../api";
 import { getMySiba } from "../api";
 import {
   COMMUNITY_PREVIEW_LEADERBOARD_QK_COMMUNITIES,
@@ -15,16 +15,17 @@ import {
   COMMUNITY_PREVIEW_MEMBER_FACE_COUNT,
   COMMUNITY_PREVIEW_MODAL_Z_INDEX,
   communityPreviewMembersListQueryKey,
-} from "../constants/community-preview-drawer";
-import type { CommunityPreviewOpenPayload } from "../types/community-preview-drawer.types";
+} from "../constants";
+import type { CommunityPreviewOpenPayload } from "../types";
 import type { ShibaType } from "../types";
 import {
   communityPreviewExternalLinkLabel,
   communityPreviewRuParticipantsWord,
   fetchCommunityMembersPreview,
 } from "../utils/community-preview-drawer";
-import { Button } from "../ui/button/button";
+import { Button } from "../ui";
 import { AppContext } from "./app-context";
+import { MySibaContext } from "./my-siba-context";
 import { CommunityPreviewDrawerContext } from "./community-preview-drawer-react-context";
 import stls from "./community-preview-drawer.module.sass";
 
@@ -32,7 +33,8 @@ export function CommunityPreviewDrawerProvider({
   children,
 }: PropsWithChildren) {
   const isMobile = useMediaQuery("(max-width:600px)");
-  const { authUserId, mySiba, setMySiba } = useContext(AppContext);
+  const { authUserId } = useContext(AppContext);
+  const { mySiba, setMySiba } = useContext(MySibaContext);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [payload, setPayload] = useState<CommunityPreviewOpenPayload | null>(

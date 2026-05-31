@@ -1,12 +1,13 @@
 import { useState, type ChangeEvent } from "react";
 import { Button, Input } from "../../shared/ui";
 import { Checkbox } from "@mui/material";
-import { createPlace } from "../../shared/api/places";
-import { visitPlace } from "../../shared/api/visits";
-import { getAllSibas } from "../../shared/api/sibas";
-import { uploadImage } from "../../shared/api/upload";
+import { createPlace } from "../../shared/api";
+import { visitPlace } from "../../shared/api";
+import { getAllSibas } from "../../shared/api";
+import { uploadImage } from "../../shared/api";
 import { useContext } from "react";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
 import type { ShibaType } from "../../shared/types";
 
 type CafeFormProps = {
@@ -15,7 +16,8 @@ type CafeFormProps = {
 };
 
 export const CafeForm = ({ coordinates, onClose }: CafeFormProps) => {
-  const { authUserId, mySiba, setMySiba, user } = useContext(AppContext);
+  const { authUserId, user } = useContext(AppContext);
+  const { mySiba, setMySiba } = useContext(MySibaContext);
   const isBreederAccount = user?.account_type === "breeder";
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");

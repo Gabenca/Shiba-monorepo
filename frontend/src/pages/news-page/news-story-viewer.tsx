@@ -7,7 +7,7 @@ import {
   fetchSibaPublicationsLast24h,
   type SibaPublicationRow,
 } from "../../shared/api/siba-publications";
-import { like, unlike } from "../../shared/api/likes";
+import { like, unlike } from "../../shared/api";
 import {
   buildSafeAvatarSrc,
   formatStoryTimeAgoRu,

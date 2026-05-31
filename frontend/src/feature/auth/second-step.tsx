@@ -1,10 +1,10 @@
 import { useState, type FC } from "react";
 import { Controller, type Control } from "react-hook-form";
-import { IconRight } from "../../shared/icons/IconRight";
+import { IconRight } from "../../shared/icons";
 import stls from "./auth.module.sass";
 import { Button, IconButton, Input } from "../../shared/ui";
-import { IconEyeClose } from "../../shared/icons/IconEyeClose";
-import { IconEyeOpen } from "../../shared/icons/IconEyeOpen";
+import { IconEyeClose } from "../../shared/icons";
+import { IconEyeOpen } from "../../shared/icons";
 import type { AuthFormType } from "../../pages/auth-page/types";
 
 interface SecondStep {

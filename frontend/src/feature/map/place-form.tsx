@@ -1,10 +1,11 @@
 import { useContext, useRef, useState, type ChangeEvent } from "react";
 import { Button, Input } from "../../shared/ui";
 import { Checkbox } from "@mui/material";
-import { createPlace } from "../../shared/api/places";
-import { getAllSibas } from "../../shared/api/sibas";
-import { uploadImage } from "../../shared/api/upload";
+import { createPlace } from "../../shared/api";
+import { getAllSibas } from "../../shared/api";
+import { uploadImage } from "../../shared/api";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
 import type { PlaceKind } from "./place-types";
 import { YMapComponentsProvider, YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapDefaultMarker, YMapZoomControl, YMapListener } from "ymap3-components";
 import type { YMap as YMapType, LngLat } from "@yandex/ymaps3-types";
@@ -46,7 +47,8 @@ const colorByKind: Record<string, string> = {
 };
 
 export const PlaceForm = ({ kind, onClose }: PlaceFormProps) => {
-  const { authUserId, mySiba, setMySiba, user } = useContext(AppContext);
+  const { authUserId, user } = useContext(AppContext);
+  const { mySiba, setMySiba } = useContext(MySibaContext);
   const isBreederAccount = user?.account_type === "breeder";
   const queryClient = useQueryClient();
   const [name, setName] = useState("");

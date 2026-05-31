@@ -91,9 +91,69 @@
 - health section,
 - детали места.
 
+## Запуск проекта
+
+### Требования
+- Node.js >= 20.19.0
+- PostgreSQL (локальный или удалённый)
+
+### Первая настройка
+
+1. Установи зависимости (из корня монорепо):
+   ```bash
+   npm install
+   ```
+
+2. Добавь локальный домен в `hosts`:
+   ```
+   # Windows: C:\Windows\System32\drivers\etc\hosts
+   # Linux/macOS: /etc/hosts
+   127.0.0.1 mysite.local
+   ```
+
+3. Создай `.env` в папке `backend` по примеру `.env.example`.
+   Убедись, что `CORS_ORIGIN` включает `http://mysite.local:5173`:
+   ```
+   CORS_ORIGIN=http://localhost:5173,http://mysite.local:5173
+   ```
+
+4. Примени схему Prisma к базе данных:
+   ```bash
+   cd backend
+   npx prisma db push
+   npx prisma generate
+   ```
+
+5. Создай `.env` в папке `frontend` и укажи ключ Яндекс Карт:
+   ```
+   VITE_YMAPS_API_KEY=your_ymaps_api_key
+   ```
+
+### Команды
+
+```bash
+# Dev — frontend + backend одновременно
+# Фронтенд будет доступен на http://mysite.local:5173
+npm run dev
+
+# Сборка production
+npm run build
+
+# Линт
+npm run lint
+
+# Превью собранного фронтенда
+npm run preview
+
+# Деплой фронтенда на gh-pages
+npm run deploy
+```
+
+> **Важно:** после `npm run dev` открывай приложение по адресу `http://mysite.local:5173`, а не `localhost:5173`. Это требуется для корректной работы API Яндекс Карт.
+
 ## Статус проекта
 
-Проект находится в активной фазе развития.  
+Проект находится в активной фазе развития.
 Ближайшие фокусы:
 
 - расширение аналитики событий;

@@ -15,7 +15,6 @@ const ymapsApiKey = import.meta.env.VITE_YMAPS_API_KEY as string | undefined;
 
 export const SibaLocationMap = ({
   coordinates,
-  sibaIcon: _sibaIcon,
 }: SibaLocationMapProps) => {
   const pos = normalizeCoords(coordinates);
   if (!ymapsApiKey || !pos) return null;

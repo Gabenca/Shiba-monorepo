@@ -5,8 +5,9 @@ type PdfPayload = {
   photoUrl?: string | null;
   currentWeight?: number | null;
   vaccines: Array<{ title: string; value: string }>;
-  medicalFeatures: string[];
-  note?: string | null;
+  chipNumber: string | null;
+  bloodType: string | null;
+  allergies: string[];
 };
 
 type JsPdfCtor = new (options?: { unit?: string; format?: string }) => {
@@ -114,20 +115,21 @@ export const generateHealthPassPdf = async (payload: PdfPayload) => {
 
   y += 6;
   doc.setFontSize(13);
-  doc.text("Аллергии и особенности", 15, y);
+  doc.text("Медицинский ID", 15, y);
   y += 6;
   doc.line(15, y, 195, y);
   y += 8;
-  const features = payload.medicalFeatures.length ? payload.medicalFeatures : ["Нет отметок"];
-  features.forEach((item) => {
+  doc.setFontSize(11);
+  doc.text(`Чип: ${payload.chipNumber || "—"}`, 18, y);
+  y += 7;
+  doc.text(`Группа крови: ${payload.bloodType || "—"}`, 18, y);
+  y += 7;
+  const allergies = payload.allergies.length ? payload.allergies : ["Нет отметок"];
+  allergies.forEach((item) => {
     doc.setFontSize(11);
     doc.text(`- ${item}`, 18, y);
     y += 7;
   });
-  if (payload.note) {
-    y += 4;
-    doc.text(`Примечание: ${payload.note}`, 18, y);
-  }
 
   doc.save(`medpassport-${payload.sibaName}.pdf`);
 };

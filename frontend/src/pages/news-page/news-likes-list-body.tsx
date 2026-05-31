@@ -5,6 +5,7 @@ import {
   NEWS_LIKES_SHEET_TITLE,
 } from "./news-page.constants";
 import type { NewsLikesListRow } from "./news-page.types";
+import { resolveImageUrl } from "../../shared/utils/resolve-image-url";
 import pageStls from "./news-page.module.sass";
 
 type Props = {
@@ -32,7 +33,7 @@ export const NewsLikesListBody = ({ isLoading, list, onPickSiba }: Props) => {
           onClick={() => onPickSiba(s.id)}
         >
           <img
-            src={s.photos ?? `/${s.siba_icon}.png`}
+            src={resolveImageUrl(s.photos) ?? `/${s.siba_icon}.png`}
             alt={s.siba_name}
             className={pageStls.likesAvatar}
           />

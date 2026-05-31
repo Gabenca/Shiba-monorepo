@@ -1,4 +1,5 @@
 import { getFeed } from "../../api";
+import { resolveImageUrl } from "../../utils/resolve-image-url";
 import type { FeedItem } from "./news-panel.types";
 import type { FeedItem as FeedItemRaw } from "../../api";
 import type { Place, PlaceKind } from "../../../feature/map/place-types";
@@ -61,7 +62,13 @@ export const buildSafeAvatarSrc = (photo: string | null, icon: string) => {
   if (lowered.includes("undefined") || lowered.includes("null")) {
     return `/${icon}.png`;
   }
-  if (trimmed.startsWith("/") || trimmed.startsWith("data:image/")) {
+  if (trimmed.startsWith("data:image/")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("/uploads/")) {
+    return resolveImageUrl(trimmed) ?? `/${icon}.png`;
+  }
+  if (trimmed.startsWith("/")) {
     return trimmed;
   }
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {

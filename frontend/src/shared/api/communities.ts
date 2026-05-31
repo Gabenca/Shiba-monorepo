@@ -21,7 +21,7 @@ export async function fetchUserCommunity(): Promise<{ community: CommunityRow | 
 
 async function getMyCommunity(): Promise<CommunityRow | null> {
   try {
-    return await api.get<CommunityRow>("/communities/membership/my");
+    return await api.get<CommunityRow>("/communities/my/membership");
   } catch {
     return null;
   }

@@ -1,12 +1,12 @@
 import { Checkbox } from "@mui/material";
 import { useState, type FC } from "react";
 import { Controller, type Control } from "react-hook-form";
-import { IconRight } from "../../shared/icons/IconRight";
+import { IconRight } from "../../shared/icons";
 import { Button, IconButton, Input } from "../../shared/ui";
 import type { AuthFormType } from "../../pages/auth-page/types";
 import stls from "./auth.module.sass";
-import { IconEyeClose } from "../../shared/icons/IconEyeClose";
-import { IconEyeOpen } from "../../shared/icons/IconEyeOpen";
+import { IconEyeClose } from "../../shared/icons";
+import { IconEyeOpen } from "../../shared/icons";
 
 const checkboxLabel = { inputProps: { "aria-label": "Показывать имя в Telegram" } };
 

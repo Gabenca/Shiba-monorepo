@@ -5,6 +5,7 @@ import {
   Delete,
   Param,
   Body,
+  ForbiddenException,
 } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import { UpdateUserDto } from "./dto/update-user.dto";
@@ -31,7 +32,8 @@ export class UsersController {
   }
 
   @Get(":id")
-  getUser(@Param("id") id: string) {
+  getUser(@Param("id") id: string, @CurrentUser() user: User) {
+    if (id !== user.user_id) throw new ForbiddenException("Cannot access another user's data");
     return this.usersService.getUser(id);
   }
 }

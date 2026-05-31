@@ -3,7 +3,7 @@ import { Toolbar } from "@mui/material";
 import stls from "./Header.module.sass";
 import { useNavigate } from "react-router";
 import { useContext, useEffect, useMemo, useState } from "react";
-import { IconSibkaHeader } from "../../shared/icons/IconSibkaHeader";
+import { IconSibkaHeader } from "../icons/IconSibkaHeader.tsx";
 import { useLocation } from "react-router-dom";
 import { AppContext } from "../context/app-context";
 import { isNotOpenHeaderPaths } from "../constants";

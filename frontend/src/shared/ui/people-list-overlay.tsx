@@ -1,6 +1,7 @@
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import type { ShibaType } from "../types";
+import { resolveImageUrl } from "../utils/resolve-image-url";
 import stls from "./people-list-overlay.module.sass";
 
 type PeopleListOverlayProps = {
@@ -52,7 +53,7 @@ export const PeopleListOverlay = ({
               onClick={() => onItemClick?.(item)}
             >
               <img
-                src={item.photos ?? `/${item.siba_icon}.png`}
+                src={resolveImageUrl(item.photos) ?? `/${item.siba_icon}.png`}
                 alt={item.siba_name}
                 className={stls.peopleAvatar}
               />

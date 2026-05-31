@@ -52,7 +52,7 @@ export async function resizeImageFileToJpeg(
   const quality = opts?.quality ?? DEFAULT_JPEG_QUALITY;
   const filename = opts?.filename ?? "avatar.jpg";
 
-  let bitmap: ImageBitmap | null = null;
+  let bitmap: ImageBitmap | null;
   try {
     bitmap = await createImageBitmap(file);
   } catch {

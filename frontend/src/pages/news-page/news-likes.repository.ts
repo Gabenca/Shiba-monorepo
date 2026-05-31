@@ -1,5 +1,5 @@
-import { getManyLikes } from "../../shared/api/likes";
-import { getAllSibas } from "../../shared/api/sibas";
+import { getManyLikes } from "../../shared/api";
+import { getAllSibas } from "../../shared/api";
 import type { NewsLikesListRow } from "./news-page.types";
 import type { NewsLikeRow } from "./news-page-feed.utils";
 

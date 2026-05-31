@@ -1,5 +1,5 @@
 import { Button } from "../../shared/ui";
-import { IconHouse } from "../../shared/icons/IconHouse";
+import { IconHouse } from "../../shared/icons";
 import {
   NEWS_BREEDER_FEED_ACCENT,
   NEWS_EXPERT_COMPOSER_LABEL,

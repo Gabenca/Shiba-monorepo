@@ -54,7 +54,8 @@ export class AuthService {
     });
 
     const tokens = await this.generateTokens(user);
-    return { ...tokens, user };
+    const { password_hash: _, ...safeUser } = user;
+    return { ...tokens, user: safeUser };
   }
 
   async login(dto: LoginDto) {
@@ -69,7 +70,8 @@ export class AuthService {
     }
 
     const tokens = await this.generateTokens(user);
-    return { ...tokens, user };
+    const { password_hash: _, ...safeUser } = user;
+    return { ...tokens, user: safeUser };
   }
 
   async generateTokens(user: { user_id: string; email: string }) {

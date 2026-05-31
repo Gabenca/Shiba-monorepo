@@ -1,46 +1,41 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Button, IconButton, Input, LayoutPage, SibaToast } from "../../shared/ui";
 import { IconPDF, IconRight } from "../../shared/icons";
 import { useNavigate } from "react-router-dom";
 import { PATH } from "../../shared/constants/path";
-import { AppContext } from "../../shared/context/app-context";
-import { useContext } from "react";
+import { MySibaContext } from "../../shared/context/my-siba-context";
 import stls from "./health-pass-page.module.sass";
 import { useDogHealth } from "./use-dog-health";
 import { confirmPdfGeneration, generateHealthPassPdf } from "./pdfGenerator";
 import { DRUG_OPTIONS, getCycleDays, isDrugOption } from "../profile-page/health-section.utils";
 import type { DrugOption } from "../profile-page/health-section.types";
-import { MEDICAL_TAGS, buildChartPath } from "./health-pass.utils";
+import { buildChartPath } from "./health-pass.utils";
 import { HealthPassPageSkeleton } from "./health-pass-page-skeleton";
 
 export const HealthPassPage = () => {
   const navigate = useNavigate();
-  const { mySiba } = useContext(AppContext);
+  const { mySiba } = useContext(MySibaContext);
   const health = useDogHealth(mySiba);
   const [weightDraft, setWeightDraft] = useState("");
   const [dateDraft, setDateDraft] = useState(new Date().toISOString().slice(0, 10));
   const [toast, setToast] = useState<string | null>(null);
-  const [note, setNote] = useState("");
   const [isPdfLoading, setIsPdfLoading] = useState(false);
   const [savingField, setSavingField] = useState<string | null>(null);
   const parasite = health.parasiteSettingsQuery.data ?? { drug_name: "Simparica", custom_drug_name: null, taken_at: "", cycle_days: 30 };
   const [drug, setDrug] = useState<DrugOption>((parasite.drug_name as DrugOption) ?? "Simparica");
   const [customDrug, setCustomDrug] = useState(parasite.custom_drug_name ?? "");
   const [cycleDaysDraft, setCycleDaysDraft] = useState(String(parasite.cycle_days ?? 30));
-  useEffect(() => {
-    setDrug((parasite.drug_name as DrugOption) ?? "Simparica");
-    setCustomDrug(parasite.custom_drug_name ?? "");
-    setCycleDaysDraft(String(parasite.cycle_days ?? 30));
-  }, [parasite.cycle_days, parasite.custom_drug_name, parasite.drug_name]);
 
   const aid = useMemo(() => health.aidQuery.data ?? {
-    enterosgel: false, chlorhexidine: false, antihistamine: false, bandage: false, self_fixing_patch: false,
+    has_kit: false, knows_cpr: false,
   }, [health.aidQuery.data]);
   const [aidLocal, setAidLocal] = useState(aid);
-  useEffect(() => {
-    setAidLocal(aid);
-  }, [health.aidQuery.data, aid]);
-  const tags = useMemo(() => health.medicalIdQuery.data?.tags ?? [], [health.medicalIdQuery.data]);
+  const medicalId = useMemo(() => health.medicalIdQuery.data ?? {
+    chip_number: null, blood_type: null, allergies: [],
+  }, [health.medicalIdQuery.data]);
+  const [chipDraft, setChipDraft] = useState(() => medicalId.chip_number ?? "");
+  const [bloodTypeDraft, setBloodTypeDraft] = useState(() => medicalId.blood_type ?? "");
+  const [allergiesDraft, setAllergiesDraft] = useState(() => medicalId.allergies.join(", "));
 
   const chartPath = useMemo(
     () => buildChartPath(health.weightQuery.data ?? []),
@@ -55,11 +50,30 @@ export const HealthPassPage = () => {
     const hasVaccA = Boolean(health.vaccQuery.data?.rabies_last_shot);
     const hasVaccB = Boolean(health.vaccQuery.data?.complex_last_shot);
     const hasTreat = Boolean(health.treatmentsQuery.data?.ticks_last_treatment) || Boolean(health.treatmentsQuery.data?.worms_last_treatment);
-    const hasAid = Object.values(aid).some(Boolean);
-    const hasMedical = tags.length > 0 || Boolean((health.medicalIdQuery.data?.note ?? "").trim());
+    const hasAid = aid.has_kit || aid.knows_cpr;
+    const hasMedical = Boolean(medicalId.chip_number) || Boolean(medicalId.blood_type) || medicalId.allergies.length > 0;
     const score = [hasWeight, hasVaccA, hasVaccB, hasTreat, hasAid, hasMedical].filter(Boolean).length;
     return Math.round((score / 6) * 100);
-  }, [aid, tags, health.weightQuery.data, health.vaccQuery.data, health.treatmentsQuery.data, health.medicalIdQuery.data]);
+  }, [aid, medicalId, health.weightQuery.data, health.vaccQuery.data, health.treatmentsQuery.data]);
+  const [renderEpoch] = useState(() => Date.now());
+  const vaccineLeftDays = useMemo(() => {
+    const items = [
+      health.vaccQuery.data?.rabies_last_shot,
+      health.vaccQuery.data?.complex_last_shot,
+      health.treatmentsQuery.data?.ticks_last_treatment,
+      health.treatmentsQuery.data?.worms_last_treatment,
+    ];
+    const cycles = [365, 365, 30, 90];
+    return items.map((date, i) =>
+      date
+        ? Math.ceil(
+            ((new Date(`${date}T00:00:00`).getTime() + cycles[i] * 86400000) -
+              renderEpoch) /
+              86400000,
+          )
+        : -1,
+    );
+  }, [health.vaccQuery.data, health.treatmentsQuery.data, renderEpoch]);
   const currentCycleDays = getCycleDays(drug, cycleDaysDraft);
   const isParasiteDirty =
     drug !== ((parasite.drug_name as DrugOption) ?? "Simparica") ||
@@ -92,8 +106,6 @@ export const HealthPassPage = () => {
               if (!ok) return;
               setIsPdfLoading(true);
               try {
-                const textTag = (note ?? "").trim();
-                const exportTags = textTag ? (tags.includes(textTag) ? tags : [...tags, textTag]) : tags;
                 await generateHealthPassPdf({
                   sibaName: mySiba?.siba_name ?? "Siba",
                   photoUrl: mySiba?.photos ?? (mySiba?.siba_icon ? `/${mySiba.siba_icon}.png` : undefined),
@@ -104,8 +116,9 @@ export const HealthPassPage = () => {
                     { title: "Клещи", value: health.treatmentsQuery.data?.ticks_last_treatment ?? "" },
                     { title: "Глисты", value: health.treatmentsQuery.data?.worms_last_treatment ?? "" },
                   ],
-                  medicalFeatures: exportTags,
-                  note: null,
+                  chipNumber: medicalId.chip_number,
+                  bloodType: medicalId.blood_type,
+                  allergies: medicalId.allergies,
                 });
                 setToast("PDF-паспорт сохранен.");
               } catch {
@@ -239,8 +252,8 @@ export const HealthPassPage = () => {
               },
               { id: "ticks", title: "Клещи", date: health.treatmentsQuery.data?.ticks_last_treatment, cycle: 30, save: (d: string) => health.setTreatmentDate.mutate({ key: "ticks_last_treatment", date: d }) },
               { id: "worms", title: "Глисты", date: health.treatmentsQuery.data?.worms_last_treatment, cycle: 90, save: (d: string) => health.setTreatmentDate.mutate({ key: "worms_last_treatment", date: d }) },
-            ].map((item) => {
-              const left = item.date ? Math.ceil(((new Date(`${item.date}T00:00:00`).getTime() + item.cycle * 86400000) - Date.now()) / 86400000) : -1;
+            ].map((item, idx) => {
+              const left = vaccineLeftDays[idx] ?? -1;
               return (
                 <div key={item.id} className={stls.card}>
                   <div>{item.title}</div>
@@ -268,11 +281,8 @@ export const HealthPassPage = () => {
         <div className={stls.card}>
           <h3>Аптечка</h3>
           {[
-            ["enterosgel", "Энтеросгель"],
-            ["chlorhexidine", "Хлоргексидин"],
-            ["antihistamine", "Антигистаминное"],
-            ["bandage", "Бинт"],
-            ["self_fixing_patch", "Самофиксирующийся пластырь"],
+            ["has_kit", "Аптечка"],
+            ["knows_cpr", "Знаю СЛР"],
           ].map(([k, label]) => (
             <div className={stls.checkItem} key={k}>
               <label><input type="checkbox" disabled={health.setFirstAid.isPending} checked={aidLocal[k as keyof typeof aidLocal]} onChange={(e) => {
@@ -280,60 +290,51 @@ export const HealthPassPage = () => {
                 setAidLocal(next);
                 health.setFirstAid.mutate(next);
               }} /> {label}</label>
-              <Button size="small" variant="secondary" disabled>Купить в 1 клик</Button>
             </div>
           ))}
           {health.setFirstAid.isPending && <div className={stls.meta}>Сохраняем аптечку...</div>}
         </div>
 
         <div className={stls.card}>
-          <h3>Особенности</h3>
-          <div className={stls.tagRow}>
-            {Array.from(new Set([...(tags ?? []), ...MEDICAL_TAGS])).map((tag) => {
-              const active = (tags ?? []).includes(tag);
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  className={`${stls.tag} ${active ? stls.tagActive : ""}`}
-                  disabled={health.setMedicalId.isPending}
-                  onClick={() => {
-                    const base = tags ?? [];
-                    const next = active ? base.filter((x) => x !== tag) : [...base, tag];
-                    health.setMedicalId.mutate({ tags: next, note: health.medicalIdQuery.data?.note ?? null });
-                  }}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
+          <h3>Медицинский ID</h3>
           <Input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Чип № ..."
+            value={chipDraft}
+            onChange={(e) => setChipDraft(e.target.value)}
+            placeholder="Номер чипа"
+          />
+          <Input
+            value={bloodTypeDraft}
+            onChange={(e) => setBloodTypeDraft(e.target.value)}
+            placeholder="Группа крови"
+          />
+          <Input
+            value={allergiesDraft}
+            onChange={(e) => setAllergiesDraft(e.target.value)}
+            placeholder="Аллергии (через запятую)"
           />
           <Button
             size="small"
             loading={health.setMedicalId.isPending}
             disabled={health.setMedicalId.isPending}
             onClick={() => {
-              const text = note.trim();
-              const nextTags = text ? (tags.includes(text) ? tags : [...tags, text]) : tags;
               health.setMedicalId.mutate(
-                { tags: nextTags, note: null },
+                {
+                  chip_number: chipDraft.trim() || null,
+                  blood_type: bloodTypeDraft.trim() || null,
+                  allergies: allergiesDraft.split(",").map((s) => s.trim()).filter(Boolean),
+                },
                 {
                   onSuccess: () => {
-                    setNote("");
-                    setToast("Добавлено в теги медпаспорта.");
+                    setToast("Медицинский ID сохранен.");
                     window.setTimeout(() => setToast(null), 1600);
                   },
                 },
               );
             }}
           >
-            Добавить как тег
+            Сохранить
           </Button>
+          {health.setMedicalId.isPending && <div className={stls.meta}>Сохраняем...</div>}
         </div>
         <SibaToast text={toast} />
         {isPdfLoading && (

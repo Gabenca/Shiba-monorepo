@@ -7,13 +7,14 @@ import {
   IconRight,
   IconTrophyOutlined,
 } from "../../shared/icons";
-import { IconVerification } from "../../shared/icons/IconVerification";
+import { IconVerification } from "../../shared/icons";
 import { IconButton, OpenableCommunityBadge } from "../../shared/ui";
 import type { Community, SibaStatus, ShibaType } from "../../shared/types";
 import {
   getSibaStatusColor,
   isGreenStatus,
 } from "../../shared/utils/siba-status";
+import { resolveImageUrl } from "../../shared/utils/resolve-image-url";
 import { ProfileRoleLore } from "./profile-role-lore";
 import { ProfileStatsGrid } from "./profile-stats-grid";
 import { ProfileStatusControl } from "./profile-status-control";
@@ -242,7 +243,7 @@ export const ProfileHeaderCard = ({
               ? getSibaStatusColor(currentStatus)
               : "transparent",
           }}
-          src={mySiba?.photos ?? `/${mySiba?.siba_icon}.png`}
+          src={resolveImageUrl(mySiba?.photos) ?? `/${mySiba?.siba_icon}.png`}
           alt="Сиба"
         />
       )}

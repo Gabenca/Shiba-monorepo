@@ -6,7 +6,8 @@ import {
   breederMapHouseMarkerHref,
   placeIconHrefByKind,
 } from "./general-map.utils";
-import { UserBadge } from "../../shared/ui/user-badge";
+import { UserBadge } from "../../shared/ui";
+import { resolveImageUrl } from "../../shared/utils/resolve-image-url";
 import stls from "./cluster-items-overlay.module.sass";
 import {
   getSibaStatus,
@@ -68,7 +69,7 @@ export const ClusterItemsOverlay = ({
                 ) : (
                   <img
                     alt={s.siba_name}
-                    src={s.photos ?? `/${s.siba_icon}.png`}
+                    src={resolveImageUrl(s.photos) ?? `/${s.siba_icon}.png`}
                     className={stls.thumbImage}
                   />
                 )}

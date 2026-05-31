@@ -1,6 +1,7 @@
 import { fetchCommunityMembersPreview as fetchCommunityMembers } from "../api/communities";
-import { getAllSibas } from "../api/sibas";
-import type { CommunityMemberPreview } from "../types/community-preview-drawer.types";
+import { getAllSibas } from "../api";
+import { resolveImageUrl } from "./resolve-image-url";
+import type { CommunityMemberPreview } from "../types";
 
 export async function fetchCommunityMembersPreview(
   communityId: string,
@@ -22,7 +23,7 @@ export async function fetchCommunityMembersPreview(
         user_id,
         siba_id: s.id,
         display_name: s.siba_name,
-        avatar_src: s.photos ?? `/${s.siba_icon}.png`,
+        avatar_src: resolveImageUrl(s.photos) ?? `/${s.siba_icon}.png`,
       };
     }
     return {

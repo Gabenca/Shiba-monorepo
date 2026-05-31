@@ -1,6 +1,6 @@
 import { Checkbox } from "@mui/material";
 import { Controller, type Control } from "react-hook-form";
-import { IconRight } from "../../shared/icons/IconRight";
+import { IconRight } from "../../shared/icons";
 import { Button, IconButton, Input } from "../../shared/ui";
 import type { AuthFormType } from "../../pages/auth-page/types";
 import { useState, type FC } from "react";

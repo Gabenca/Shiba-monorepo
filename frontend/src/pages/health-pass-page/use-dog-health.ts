@@ -15,7 +15,7 @@ import {
   getMedicalId,
   updateMedicalId,
 } from "../../shared/api/health";
-import type { WeightEntry, Vaccination, Treatment, Parasite, FirstAid, MedicalId } from "../../shared/api/health";
+import type { WeightEntry, Vaccination, Treatment, Parasite, FirstAid, MedicalId } from "../../shared/api";
 
 export type {
   WeightEntry,

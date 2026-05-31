@@ -7,12 +7,15 @@ import {
 } from "react";
 import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
+import { SibasContext } from "../../shared/context/sibas-context";
+import { dialogPaperSx, swipeableDrawerPaperSx } from "../../shared/constants/drawer-styles";
 import stls from "./profile.module.sass";
 import { LayoutPage } from "../../shared/ui";
-import { PeopleListOverlay } from "../../shared/ui/people-list-overlay";
+import { PeopleListOverlay } from "../../shared/ui";
 import { useLocation } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import { Siba } from "../../feature/siba/siba";
+import { Siba } from "../../feature";
 import { SibaPublicationsSection } from "../../feature/siba/siba-publications-section";
 import { ProfileAchievements } from "./profile-achievements";
 import { KennelSection } from "./kennel-section";
@@ -45,8 +48,9 @@ export const ProfilePage = () => {
   const isMobile = useMediaQuery("(max-width:600px)");
   const navigate = useNavigate();
   const location = useLocation();
-  const { authUserId, user, mySiba, setUser, setMySiba, setSibaIns } =
-    useContext(AppContext);
+  const { authUserId, user, setUser } = useContext(AppContext);
+  const { mySiba, setMySiba } = useContext(MySibaContext);
+  const { setSibaIns } = useContext(SibasContext);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const communityAvatarInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -54,14 +58,13 @@ export const ProfilePage = () => {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [profilePhotoClearedInEdit, setProfilePhotoClearedInEdit] =
     useState(false);
-  const [isEdit, setIsEdit] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [nicknameDraft, setNicknameDraft] = useState("");
-  const [tgNameDraft, setTgNameDraft] = useState("");
-  const [isShowTgNameDraft, setIsShowTgNameDraft] = useState(false);
-  const [sibaNameDraft, setSibaNameDraft] = useState("");
-  const [sibaGenderDraft, setSibaGenderDraft] = useState("male");
-  const [sibaIconDraft, setSibaIconDraft] = useState("default");
+  const [nicknameDraft, setNicknameDraft] = useState(user?.nickname ?? "");
+  const [tgNameDraft, setTgNameDraft] = useState(user?.tgname ?? "");
+  const [isShowTgNameDraft, setIsShowTgNameDraft] = useState(Boolean(user?.is_show_tgname));
+  const [sibaNameDraft, setSibaNameDraft] = useState(mySiba?.siba_name ?? "");
+  const [sibaGenderDraft, setSibaGenderDraft] = useState(mySiba?.siba_gender ?? "male");
+  const [sibaIconDraft, setSibaIconDraft] = useState(mySiba?.siba_icon ?? "default");
   const [kennelNameDraft, setKennelNameDraft] = useState("");
   const [kennelPrefixDraft, setKennelPrefixDraft] = useState("");
   const [kennelAddressDraft, setKennelAddressDraft] = useState("");
@@ -145,6 +148,15 @@ export const ProfilePage = () => {
     setMySiba,
   });
 
+  const verifyClickFiredRef = useRef(false);
+  const isVerifyCameraUrl = new URLSearchParams(location.search).get("verify") === "1";
+  const [isEdit, setIsEdit] = useState<boolean>(() => {
+    return isVerifyCameraUrl && Boolean(mySiba?.id);
+  });
+  if (isVerifyCameraUrl && mySiba?.id && !isEdit) {
+    setIsEdit(true);
+  }
+
   useEffect(() => {
     if (userQuery.data) setUser(userQuery.data);
   }, [userQuery.data, setUser]);
@@ -154,31 +166,11 @@ export const ProfilePage = () => {
   }, [mySibaQuery.data, setMySiba]);
 
   useEffect(() => {
-    setNicknameDraft(user?.nickname ?? "");
-    setTgNameDraft(user?.tgname ?? "");
-    setIsShowTgNameDraft(Boolean(user?.is_show_tgname));
-  }, [user]);
-
-  useEffect(() => {
-    setSibaNameDraft(mySiba?.siba_name ?? "");
-    setSibaGenderDraft(mySiba?.siba_gender ?? "male");
-    setSibaIconDraft(mySiba?.siba_icon ?? "default");
-  }, [mySiba]);
-
-  useEffect(() => {
-    if (!isBreederProfile) return;
-    const k = buildBreederKennelDrafts(breederKennelQuery.data);
-    setKennelNameDraft(k.kennelName);
-    setKennelPrefixDraft(k.kennelPrefix);
-    setKennelAddressDraft(k.kennelAddress);
-  }, [isBreederProfile, breederKennelQuery.data]);
-
-  useEffect(() => {
-    const shouldOpenCamera = new URLSearchParams(location.search).get("verify");
-    if (shouldOpenCamera !== "1") return;
+    if (verifyClickFiredRef.current) return;
+    if (!isVerifyCameraUrl) return;
     if (!mySiba?.id) return;
-
-    setIsEdit(true);
+    if (!isEdit) return;
+    verifyClickFiredRef.current = true;
     const timer = window.setTimeout(() => {
       fileInputRef.current?.click();
     }, 0);
@@ -186,7 +178,7 @@ export const ProfilePage = () => {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [location.search, mySiba?.id]);
+  }, [isVerifyCameraUrl, mySiba?.id, isEdit]);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (photoPreviewUrl?.startsWith("blob:")) {
@@ -492,13 +484,8 @@ export const ProfilePage = () => {
             slotProps={{
               paper: {
                 sx: {
-                  height: "auto",
+                  ...swipeableDrawerPaperSx,
                   maxHeight: "90dvh",
-                  overflowY: "auto",
-                  overscrollBehavior: "contain",
-                  borderTopLeftRadius: 16,
-                  borderTopRightRadius: 16,
-                  padding: "12px",
                 },
               },
             }}
@@ -514,10 +501,7 @@ export const ProfilePage = () => {
             slotProps={{
               paper: {
                 sx: {
-                  borderRadius: 2,
-                  maxHeight: "90dvh",
-                  overflowY: "auto",
-                  padding: "12px",
+                  ...dialogPaperSx,
                 },
               },
             }}

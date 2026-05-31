@@ -4,16 +4,17 @@ import { Dialog, SwipeableDrawer, useMediaQuery } from "@mui/material";
 import Skeleton from "@mui/material/Skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { buildSafeAvatarSrc } from "../../shared/header/news-panel/news-panel.utils";
+import { resolveImageUrl } from "../../shared/utils/resolve-image-url";
 import {
   fetchKennelForBreederProfile,
   fetchPublicKennelForBreederSiba,
 } from "../../shared/api/breeder";
 import type { ShibaType } from "../../shared/types";
-import { IconTree } from "../../shared/icons/IconTree";
+import { IconTree } from "../../shared/icons";
 import { IconEdit } from "../../shared/icons";
-import { IconHouse } from "../../shared/icons/IconHouse";
+import { IconHouse } from "../../shared/icons";
 import { SibaToast } from "../../shared/ui";
-import { linkSibaToKennel, unlinkSiba } from "../../shared/api/kennels";
+import { linkSibaToKennel, unlinkSiba } from "../../shared/api";
 import {
   KENNEL_ICON_COLOR,
   kennelSectionQueryKeys,
@@ -272,7 +273,7 @@ export const KennelSection: FC<KennelSectionProps> = ({
                       onClick={() => dispatchOpenSibaFromKennel(rel.id)}
                     >
                       <img
-                        src={rel.photos ?? `/${rel.siba_icon}.png`}
+                        src={resolveImageUrl(rel.photos) ?? `/${rel.siba_icon}.png`}
                         alt={rel.siba_name}
                         className={stls.treeAvatar}
                       />
@@ -326,7 +327,7 @@ export const KennelSection: FC<KennelSectionProps> = ({
             onClick={() => dispatchOpenSibaFromKennel(rel.id)}
           >
             <img
-              src={rel.photos ?? `/${rel.siba_icon}.png`}
+              src={resolveImageUrl(rel.photos) ?? `/${rel.siba_icon}.png`}
               alt={rel.siba_name}
               className={stls.treeAvatar}
             />

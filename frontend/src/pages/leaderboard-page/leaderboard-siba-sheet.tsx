@@ -1,5 +1,5 @@
 import { Dialog, SwipeableDrawer } from "@mui/material";
-import { Siba } from "../../feature/siba/siba";
+import { Siba } from "../../feature";
 import {
   LEADERBOARD_SIBA_DIALOG_PAPER_SX,
   LEADERBOARD_SIBA_DRAWER_PAPER_SX,

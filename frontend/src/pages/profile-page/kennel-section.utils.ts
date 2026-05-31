@@ -1,9 +1,9 @@
-import { api } from "../../shared/api/client";
+import { api } from "../../shared/api";
 import { buildSafeAvatarSrc } from "../../shared/header/news-panel/news-panel.utils";
 import type { ShibaType } from "../../shared/types";
 import { getSiteAuthUrl } from "../../shared/utils/site-url";
-import { getAllSibas } from "../../shared/api/sibas";
-import { searchKennels, getKennelForSiba } from "../../shared/api/kennels";
+import { getAllSibas } from "../../shared/api";
+import { searchKennels, getKennelForSiba } from "../../shared/api";
 import { OPEN_SIBA_FROM_KENNEL_EVENT } from "./kennel-section.constants";
 import type { Kennel, KennelWithAvatar } from "./kennel-section.types";
 

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, ForbiddenException } from "@nestjs/common";
 import { v4 as uuidv4 } from "uuid";
 import { PrismaService } from "../../common/prisma.service";
 import { UpsertVaccinationDto } from "./dto/upsert-vaccination.dto";
@@ -11,7 +11,18 @@ import { UpsertMedicalIdDto } from "./dto/upsert-medical-id.dto";
 export class HealthService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getAll(sibaId: string) {
+  private async verifyOwnership(sibaId: string, userId: string) {
+    const siba = await this.prisma.siba.findUnique({
+      where: { id: sibaId },
+      select: { siba_user_id: true },
+    });
+    if (!siba || siba.siba_user_id !== userId) {
+      throw new ForbiddenException("You do not own this siba");
+    }
+  }
+
+  async getAll(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     const [weight, vaccination, treatment, parasite, firstAid, medicalId] =
       await Promise.all([
         this.prisma.healthWeight.findMany({ where: { siba_id: sibaId }, orderBy: { measured_at: "desc" } }),
@@ -24,7 +35,8 @@ export class HealthService {
     return { weight, vaccination, treatment, parasite, firstAid, medicalId };
   }
 
-  async getWeight(sibaId: string) {
+  async getWeight(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     const weights = await this.prisma.healthWeight.findMany({
       where: { siba_id: sibaId },
       orderBy: { measured_at: "desc" },
@@ -33,7 +45,8 @@ export class HealthService {
     return weights[0] ?? null;
   }
 
-  async addWeight(sibaId: string, weightKg: number) {
+  async addWeight(sibaId: string, userId: string, weightKg: number) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthWeight.create({
       data: {
         id: uuidv4(),
@@ -43,18 +56,21 @@ export class HealthService {
     });
   }
 
-  async getWeights(sibaId: string) {
+  async getWeights(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthWeight.findMany({
       where: { siba_id: sibaId },
       orderBy: { measured_at: "desc" },
     });
   }
 
-  async getVaccination(sibaId: string) {
+  async getVaccination(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthVaccination.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertVaccination(sibaId: string, dto: UpsertVaccinationDto) {
+  async upsertVaccination(sibaId: string, userId: string, dto: UpsertVaccinationDto) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthVaccination.upsert({
       where: { siba_id: sibaId },
       create: {
@@ -69,11 +85,13 @@ export class HealthService {
     });
   }
 
-  async getTreatments(sibaId: string) {
+  async getTreatments(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthTreatment.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertTreatments(sibaId: string, dto: UpsertTreatmentDto) {
+  async upsertTreatments(sibaId: string, userId: string, dto: UpsertTreatmentDto) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthTreatment.upsert({
       where: { siba_id: sibaId },
       create: {
@@ -88,11 +106,13 @@ export class HealthService {
     });
   }
 
-  async getParasites(sibaId: string) {
+  async getParasites(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthParasite.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertParasites(sibaId: string, dto: UpsertParasiteDto) {
+  async upsertParasites(sibaId: string, userId: string, dto: UpsertParasiteDto) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthParasite.upsert({
       where: { siba_id: sibaId },
       create: {
@@ -111,11 +131,13 @@ export class HealthService {
     });
   }
 
-  async getFirstAid(sibaId: string) {
+  async getFirstAid(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthFirstAid.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertFirstAid(sibaId: string, dto: UpsertFirstAidDto) {
+  async upsertFirstAid(sibaId: string, userId: string, dto: UpsertFirstAidDto) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthFirstAid.upsert({
       where: { siba_id: sibaId },
       create: {
@@ -130,11 +152,13 @@ export class HealthService {
     });
   }
 
-  async getMedicalId(sibaId: string) {
+  async getMedicalId(sibaId: string, userId: string) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthMedicalId.findUnique({ where: { siba_id: sibaId } });
   }
 
-  async upsertMedicalId(sibaId: string, dto: UpsertMedicalIdDto) {
+  async upsertMedicalId(sibaId: string, userId: string, dto: UpsertMedicalIdDto) {
+    await this.verifyOwnership(sibaId, userId);
     return this.prisma.healthMedicalId.upsert({
       where: { siba_id: sibaId },
       create: {

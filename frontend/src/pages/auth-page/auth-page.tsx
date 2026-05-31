@@ -2,7 +2,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Box, Step, Stepper } from "@mui/material";
 import { useState } from "react";
 import stls from "./auth.module.sass";
-import { IconCrown } from "../../shared/icons/IconCrown";
+import { IconCrown } from "../../shared/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import colors from "../../styles/config/Color.module.sass";
 import { PATH } from "../../shared/constants/path";

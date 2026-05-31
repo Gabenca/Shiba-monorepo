@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { AppContext } from "../../shared/context/app-context";
+import { MySibaContext } from "../../shared/context/my-siba-context";
 import { PATH } from "../../shared/constants/path";
 import { IconButton, LayoutPage, MainTabBar } from "../../shared/ui";
 import { IconRight } from "../../shared/icons";
@@ -9,7 +9,7 @@ import stls from "./shiba-academy-page.module.sass";
 
 export const ShibaAcademyPage = () => {
   const navigate = useNavigate();
-  const { mySiba } = useContext(AppContext);
+  const { mySiba } = useContext(MySibaContext);
 
   return (
     <LayoutPage>

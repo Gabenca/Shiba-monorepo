@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { UserBadge } from "../../shared/ui/user-badge";
+import { UserBadge } from "../../shared/ui";
 import { IconCrown } from "../../shared/icons";
 import { crownColorByPlace } from "./leaderboard-page.utils";
 import { sibaLeaderboardStatusLine } from "./leaderboard-page.ui";
@@ -7,6 +7,7 @@ import type {
   LeaderboardSibaRow,
   SibaLeaderboardSubtitle,
 } from "./leaderboard-page.types";
+import { resolveImageUrl } from "../../shared/utils/resolve-image-url";
 import stls from "./leaderboard-page.module.sass";
 
 type Props = {
@@ -41,7 +42,7 @@ export const LeaderboardSibaList = ({
             <div className={stls.avatarWrap}>
               <img
                 className={stls.avatar}
-                src={item.photos ?? `/${item.siba_icon}.png`}
+                src={resolveImageUrl(item.photos) ?? `/${item.siba_icon}.png`}
                 alt={item.siba_name}
               />
             </div>

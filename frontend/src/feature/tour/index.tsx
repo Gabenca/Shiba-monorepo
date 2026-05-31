@@ -4,7 +4,7 @@ import { FourthStep } from "./fourth-step";
 import { ThirdStep } from "./third-step";
 import { SecondStep } from "./second-step";
 import { Button } from "../../shared/ui";
-import { IconRight } from "../../shared/icons/IconRight";
+import { IconRight } from "../../shared/icons";
 
 export const Tour = () => {
   const [activeStep, setActiveStep] = useState(0);

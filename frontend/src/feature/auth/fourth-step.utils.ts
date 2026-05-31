@@ -1,6 +1,6 @@
-import { api } from "../../shared/api/client";
-import { updateMe } from "../../shared/api/users";
-import { uploadImage } from "../../shared/api/upload";
+import { api } from "../../shared/api";
+import { updateMe } from "../../shared/api";
+import { uploadImage } from "../../shared/api";
 import type { AccountType, AuthFormType } from "../../pages/auth-page/types";
 
 export function buildUsersUpsertRow(

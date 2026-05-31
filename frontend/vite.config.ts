@@ -3,6 +3,10 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    host: "mysite.local",
+    port: 5173,
+  },
   build: {
     outDir: "build",
     rollupOptions: {

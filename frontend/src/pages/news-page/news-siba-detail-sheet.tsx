@@ -1,4 +1,4 @@
-import { Siba } from "../../feature/siba/siba";
+import { Siba } from "../../feature";
 import {
   NEWS_DIALOG_SX_SIBA_PLACE,
   NEWS_DRAWER_SX_SIBA,
